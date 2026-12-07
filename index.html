@@ -164,6 +164,8 @@ textarea{min-height:120px;resize:vertical;line-height:1.5}
 .mic{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .mic button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 #partial{font-size:14px;color:var(--mut);font-style:italic}
+.eqf{border:0;padding:0;margin:0;display:grid;gap:8px}.eqf legend{font-weight:600;font-size:15px;padding:0;margin-bottom:6px}.eqf legend small{font-weight:400;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.eqc{min-height:40px;padding:6px 12px;border-radius:99px;font-size:15px;font-weight:500}.eqrows{display:grid;gap:6px}.eqr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:6px;align-items:center;background:light-dark(#fff8d6,#2a2610);border-left:4px solid var(--y);border-radius:8px;padding:6px}.eqr .em{font-weight:600}
 .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 </style>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="panel" id="panel"></div></div>
@@ -184,6 +186,10 @@ const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
 
 const CATS=['Pay & overtime','Holiday / PTO','Discipline','Injury / work comp','Safety','Scheduling / assignments','Seniority / bidding','Treatment / harassment','Other'];
 const STATS=['Open – gathering facts','Talked to steward','Grievance filed','Step 1','Step 2','Step 3 / arbitration','Settled','Closed'];
+const EQUIP=['Excavator','Bulldozer','Backhoe','Loader','Skid steer','Grader','Mini excavator','Dump truck','Pickup / service truck','Other'];
+const normEq=a=>(a||[]).map(x=>typeof x==='string'?{m:x,n:''}:{m:x.m||'',n:x.n||''}).filter(x=>x.m&&x.m!=='Not on equipment');
+const eqLabel=r=>r.n?`${r.m} #${r.n}`:r.m;
+const eqDayText=e=>[normEq(e.eqDay).map(eqLabel).join(', '),e.units?'other: '+e.units:''].filter(Boolean).join('; ');
 const TYPES=['Conversation','Meeting','Phone call','Email / letter / text','Incident','Pay stub / pay issue','Paperwork / form','Witness account','Grievance step','Other'];
 
 let cases=[],current=null,newestFirst=false,query='';
@@ -250,7 +256,7 @@ function renderCase(){
   const keepL=$('#dLabel')?.value||'',keepD=$('#dDate')?.value||'',keepQ=query;
   const es=sortE(c.entries||[]),dls=[...(c.deadlines||[])].sort((a,b)=>(a.done-b.done)||(a.date<b.date?-1:1));
   const first=es[0]?.date||c.opened,nd=nextDeadline(c);
-  let shown=es.filter(e=>!keepQ||[e.type,e.who,e.what,e.wit,e.ev,e.fu].join(' ').toLowerCase().includes(keepQ.toLowerCase()));
+  let shown=es.filter(e=>!keepQ||[e.type,e.eq,eqDayText(e),e.who,e.what,e.wit,e.ev,e.fu].join(' ').toLowerCase().includes(keepQ.toLowerCase()));
   if(newestFirst)shown.reverse();
   m.innerHTML=`
   <button type="button" class="back ghost" data-act="back" style="padding-left:0">← All cases</button>
@@ -268,7 +274,7 @@ function renderCase(){
   </section>
   <section class="sec"><h3>Timeline</h3>
     <div class="tlbar"><input type="search" id="q" placeholder="Search this case" aria-label="Search entries"><button type="button" data-act="order">${newestFirst?'Newest first':'Oldest first'}</button><button type="button" data-act="copy">Copy for steward</button>${canShare?'<button type="button" data-act="share">Send…</button>':'<button type="button" data-act="dl">Download .txt</button>'}</div>
-    ${shown.length?`<ol class="tl">${shown.map(e=>{const lag=e.stamp?days(e.date,ymd(new Date(e.stamp))):null;return`<li class="it"><div class="when"><b>${esc(fmtD(e.date).replace(/, \d{4}$/,''))}</b><small>${esc(pd(e.date)?.getFullYear()||'')} ${esc(fmtT(e.time))}</small></div><div class="body"><div class="ty"><strong>${esc(e.type)}</strong>${lag!==null?`<span class="lag ${lag>0?'slow':''}">${lag<=0?'Logged same day':`Logged ${lag} day${lag===1?'':'s'} later`}</span>`:''}</div>${e.what?`<p>${esc(e.what)}</p>`:''}<dl>${e.who?`<dt>Who</dt><dd>${esc(e.who)}</dd>`:''}${e.wit?`<dt>Witnesses</dt><dd>${esc(e.wit)}</dd>`:''}${e.ev?`<dt>Proof</dt><dd>${esc(e.ev)}</dd>`:''}${e.fu?`<dt>Follow up</dt><dd>${esc(e.fu)}</dd>`:''}</dl><div class="act"><button type="button" class="ghost" data-ed="${esc(e.id)}">Edit</button><button type="button" class="ghost" data-rme="${esc(e.id)}">Delete</button></div></div></li>`}).join('')}</ol>`
+    ${shown.length?`<ol class="tl">${shown.map(e=>{const lag=e.stamp?days(e.date,ymd(new Date(e.stamp))):null;return`<li class="it"><div class="when"><b>${esc(fmtD(e.date).replace(/, \d{4}$/,''))}</b><small>${esc(pd(e.date)?.getFullYear()||'')} ${esc(fmtT(e.time))}</small></div><div class="body"><div class="ty"><strong>${esc(e.type)}</strong>${lag!==null?`<span class="lag ${lag>0?'slow':''}">${lag<=0?'Logged same day':`Logged ${lag} day${lag===1?'':'s'} later`}</span>`:''}</div>${e.what?`<p>${esc(e.what)}</p>`:''}<dl>${e.eq?`<dt>On when it happened</dt><dd>${esc(e.eq)}</dd>`:''}${eqDayText(e)?`<dt>Ran that day</dt><dd>${esc(eqDayText(e))}</dd>`:''}${e.who?`<dt>Who</dt><dd>${esc(e.who)}</dd>`:''}${e.wit?`<dt>Witnesses</dt><dd>${esc(e.wit)}</dd>`:''}${e.ev?`<dt>Proof</dt><dd>${esc(e.ev)}</dd>`:''}${e.fu?`<dt>Follow up</dt><dd>${esc(e.fu)}</dd>`:''}</dl><div class="act"><button type="button" class="ghost" data-ed="${esc(e.id)}">Edit</button><button type="button" class="ghost" data-rme="${esc(e.id)}">Delete</button></div></div></li>`}).join('')}</ol>`
     :`<div class="empty">${keepQ?'Nothing matches that search.':'No entries yet. Log the first thing that happened: who, what was said, when, and who saw it.'}</div>`}
   </section>
   <div style="margin-top:30px;border-top:1px solid var(--line);padding-top:14px"><button type="button" class="ghost" style="color:var(--red)" data-act="delcase">Delete this case</button></div>`;
@@ -289,6 +295,8 @@ function exportText(c){
   L.push('','TIMELINE');
   sortE(c.entries||[]).forEach(e=>{
     L.push('',`${fmtD(e.date)} ${fmtT(e.time)} | ${e.type}`);
+    if(e.eq)L.push('On equipment when it happened: '+e.eq);
+    if(eqDayText(e))L.push('Equipment run that day: '+eqDayText(e));
     if(e.what)L.push('What happened: '+e.what);
     if(e.who)L.push('Who: '+e.who);
     if(e.wit)L.push('Witnesses: '+e.wit);
@@ -323,11 +331,18 @@ function caseSheet(c){
 let pendingLog=false;
 function entrySheet(c,e){
   const n=!e;e=e||{date:today(),time:nowT(),type:'Conversation'};
+  const same=n?sortE((cases.find(x=>x.id===c.id)||c).entries||[]).filter(x=>x.date===e.date&&(x.eqDay||[]).length).pop():null;
+  let rows=normEq(e.eqDay||(same?same.eqDay:[])||[]);
   openSheet(`<h3 id="sheetTitle">${n?'Log what happened':'Edit entry'}</h3>
   <p style="margin:-8px 0 14px;color:var(--mut);font-size:14px">Case: ${esc(c.title||'Untitled')}</p>
   <form class="fl" id="eForm">
   <div class="two"><label>Date<input type="date" id="eDate" value="${esc(e.date)}" required></label><label>Time<input type="time" id="eTime" value="${esc(e.time||'')}"></label></div>
   <label>What kind<select id="eType">${opt(TYPES,e.type)}</select></label>
+  <fieldset class="eqf"><legend>Equipment you ran that day <small>tap to add, then enter its number</small></legend>
+    <div class="chips" id="eqChips">${EQUIP.map(x=>`<button type="button" class="eqc" data-eq="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>
+    <div id="eqRows" class="eqrows"></div>
+  </fieldset>
+  <label>On it when this happened<select id="eEq"></select></label>
   <label>What happened / what was said <small>exact words in quotes</small><textarea id="eWhat" required>${esc(e.what||'')}</textarea></label>
   <p style="margin:-6px 0 0;font-size:13px;color:var(--mut)">Tip: tap the mic on your keyboard to talk instead of type.</p>
   <label>Who was involved<input type="text" id="eWho" value="${esc(e.who||'')}" placeholder="Names and roles"></label>
@@ -335,9 +350,19 @@ function entrySheet(c,e){
   <label>Proof <small>pay stub, letter, text, photo, and where it is</small><input type="text" id="eEv" value="${esc(e.ev||'')}"></label>
   <label>Follow up <small>what’s next and by when</small><input type="text" id="eFu" value="${esc(e.fu||'')}"></label>
   <div class="foot"><button type="button" data-act="close">Cancel</button><button class="pri" type="submit">${n?'Save entry':'Save changes'}</button></div></form>`);
+  const readRows=()=>[...document.querySelectorAll('#eqRows .eqr')].map(r=>({m:r.querySelector('.em').value.trim(),n:r.querySelector('.en').value.trim()})).filter(r=>r.m);
+  const fillEq=keep=>{const sel=$('#eEq'),opts=['',...readRows().map(eqLabel),'Not on equipment'];const cur=keep??sel.value;
+    if(cur&&!opts.includes(cur))opts.splice(opts.length-1,0,cur);
+    sel.innerHTML=opts.map(o=>`<option value="${esc(o)}" ${o===cur?'selected':''}>${o?esc(o):'Pick one (optional)'}</option>`).join('');
+    const r=readRows();if(!cur&&r.length===1)sel.value=eqLabel(r[0]);};
+  const drawRows=()=>{$('#eqRows').innerHTML=rows.map((r,i)=>`<div class="eqr" data-i="${i}"><input class="em" type="text" aria-label="Machine" value="${esc(r.m)}" placeholder="Machine"><input class="en" type="text" autocapitalize="characters" aria-label="Machine number" value="${esc(r.n)}" placeholder="Machine #"><button type="button" class="ghost" data-rmrow="${i}" aria-label="Remove machine">✕</button></div>`).join('');fillEq()};
+  drawRows();fillEq(e.eq||'');
+  $('#eqChips').onclick=ev=>{const b=ev.target.closest('.eqc');if(!b)return;const keep=$('#eEq').value;rows=readRows();rows.push({m:b.dataset.eq==='Other'?'':b.dataset.eq,n:''});drawRows();fillEq(keep);const last=[...document.querySelectorAll('#eqRows .eqr')].pop();(b.dataset.eq==='Other'?last.querySelector('.em'):last.querySelector('.en')).focus()};
+  $('#eqRows').onclick=ev=>{const b=ev.target.closest('[data-rmrow]');if(!b)return;const keep=$('#eEq').value;rows=readRows();rows.splice(+b.dataset.rmrow,1);drawRows();fillEq(keep)};
+  $('#eqRows').oninput=()=>{fillEq()};
   $('#eForm').onsubmit=ev=>{ev.preventDefault();
     const cc=JSON.parse(JSON.stringify(cases.find(x=>x.id===c.id)||c));cc.entries=cc.entries||[];
-    const v={date:$('#eDate').value,time:$('#eTime').value,type:$('#eType').value,what:$('#eWhat').value.trim(),who:$('#eWho').value.trim(),wit:$('#eWit').value.trim(),ev:$('#eEv').value.trim(),fu:$('#eFu').value.trim()};
+    const v={date:$('#eDate').value,time:$('#eTime').value,type:$('#eType').value,eq:$('#eEq').value,eqDay:readRows(),what:$('#eWhat').value.trim(),who:$('#eWho').value.trim(),wit:$('#eWit').value.trim(),ev:$('#eEv').value.trim(),fu:$('#eFu').value.trim()};
     if(n)cc.entries.push(Object.assign({id:uid(),stamp:Date.now()},v));
     else{const i=cc.entries.findIndex(x=>x.id===e.id);if(i>=0)cc.entries[i]=Object.assign({},cc.entries[i],v,{edited:Date.now()})}
     closeSheet();save(cc);
