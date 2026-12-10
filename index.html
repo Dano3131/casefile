@@ -35,6 +35,29 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* bigger, glove-friendly */
+body{font-size:17px}
+button{min-height:50px;font-size:17px}
+input[type=text],input[type=tel],input[type=date],input[type=time],input[type=search],select,textarea{font-size:18px;min-height:52px}
+input[type=tel]{width:100%;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 11px}
+.fl label{font-size:17px}.fl label small{font-size:15px}
+.top .pri{font-size:19px;min-height:56px}
+.panel h3{font-size:30px}
+.tsteps span{font-size:16px}
+/* new pieces */
+.sub{font-weight:700;font-size:15px;margin:2px 0 4px}.sub small{font-weight:400;color:var(--mut)}
+.eqc.mine{background:var(--y);border-color:var(--y);color:var(--yk);font-weight:700}
+.nchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:-6px}.nchips:empty{display:none}
+.nc{min-height:42px;font-size:15px;padding:6px 12px;border-radius:99px;font-weight:500}
+details.more{border:1.5px solid var(--line);border-radius:10px;padding:4px 12px}
+details.more>summary{min-height:50px;display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
+details.more>summary small{font-weight:400;color:var(--mut)}
+.plist{display:grid;gap:6px;margin-top:6px}.plist div{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:8px;padding:4px 4px 4px 12px}.plist span{flex:1}
+.plist .none{color:var(--mut);font-size:15px;background:none;padding:0}
+#toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ok);color:#fff;font-weight:700;font-size:18px;padding:12px 22px;border-radius:99px;box-shadow:0 6px 20px rgb(0 0 0 / .25);transition:opacity .2s,transform .2s;z-index:20;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
 </head>
 <body>
 
@@ -75,18 +98,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tsteps li.on{border-color:var(--y);background:light-dark(#fff8d6,#2a2610)}
 .tsteps b.n{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--y);color:var(--yk);font-family:"Barlow Condensed",sans-serif;font-size:20px}
 .tsteps strong{display:block}.tsteps span{font-size:15px;color:var(--mut)}
-.tbox.min .tintro,.tbox.min .tsteps{display:none}
+.tbox.min .tintro,.tbox.min .tsteps,.tbox.min .tvoice{display:none!important}
+.tvoice{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin:12px 0 4px}.tvoice label{display:grid;gap:4px;font-weight:600;font-size:15px}
 </style>
 <section class="tut" aria-labelledby="tutH">
   <div class="tbox" id="tbox">
     <div class="thd"><h2 id="tutH">How Case File works</h2>
       <div class="tbtns"><button type="button" class="play" id="tPlay" aria-pressed="false">▶ Listen</button><button type="button" id="tHide">Hide</button></div></div>
+    <div class="tvoice" id="tVoiceRow" hidden><label>Voice<select id="tVoice"></select></label><label>Speed<select id="tRate"><option value="0.85">Slower</option><option value="1" selected>Normal</option><option value="1.15">Faster</option></select></label></div>
     <p class="tintro" data-say="0">Case File is a private notebook for problems at work, like a short paycheck, a write-up or a denied holiday. Everything stays on your phone. Nobody else can see it.</p>
     <ol class="tsteps">
       <li data-say="1"><b class="n">1</b><div><strong>Start a case</strong><span>Tap New case and name the problem.</span></div></li>
-      <li data-say="2"><b class="n">2</b><div><strong>Log what happened, the same day</strong><span>Date, machines and their numbers, what was said in exact words, and who was there.</span></div></li>
+      <li data-say="2"><b class="n">2</b><div><strong>Log what happened, the same day</strong><span>What was said in exact words and who was there. Machines are optional, and your usual ones become one-tap buttons.</span></div></li>
       <li data-say="3"><b class="n">3</b><div><strong>Add deadlines</strong><span>Like when a grievance has to be filed. The app counts down the days.</span></div></li>
-      <li data-say="4"><b class="n">4</b><div><strong>Hand it to your steward</strong><span>Open the case and tap Copy for steward or Send for a clean, dated timeline. Tap Save backup now and then and email it to yourself.</span></div></li>
+      <li data-say="4"><b class="n">4</b><div><strong>Hand it to your steward</strong><span>Save your steward’s number once in Settings, then tap Text to steward for a clean, dated timeline. Tap Save backup now and then.</span></div></li>
     </ol>
   </div>
 </section>
@@ -99,8 +124,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .cases{display:grid;gap:10px}
 .cc{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;font-weight:400}
 .cc[aria-current=true]{border-color:var(--ink);box-shadow:inset 5px 0 0 var(--y)}
-.cc b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:20px;line-height:1.15}
-.cc small{color:var(--mut);font-size:14px;display:block;margin-top:2px}
+.cc b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:23px;line-height:1.15}
+.cc small{color:var(--mut);font-size:15px;display:block;margin-top:2px}
 .chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--line);white-space:nowrap}
 .chip.hot{background:var(--y);color:var(--yk)}.chip.late{background:var(--red);color:#fff}.chip.done{background:transparent;border:1px solid var(--line);color:var(--mut)}
 .empty{border:2px dashed var(--line);border-radius:12px;padding:18px;color:var(--mut)}
@@ -111,7 +136,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </style>
 <div class="wrap band" style="padding-top:24px">
 <aside class="side">
-  <div class="sidehd"><h2>Your cases</h2><button type="button" id="newCase" class="dk">New case</button></div>
+  <div class="sidehd"><h2>Your cases</h2><div class="btns"><button type="button" id="prefsBtn" aria-label="My settings">⚙ Settings</button><button type="button" id="newCase" class="dk">New case</button></div></div>
   <div class="cases" id="cases"><p style="color:var(--mut)">Loading your cases…</p></div>
   <details style="margin-top:22px" id="tips">
     <summary style="font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center">What makes an entry hold up</summary>
@@ -176,10 +201,10 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .body .ty{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
 .body .ty strong{font-family:"Barlow Condensed",sans-serif;font-size:20px}
 .body p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.body dl{margin:8px 0 0;font-size:15px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px}
+.body dl{margin:8px 0 0;font-size:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px}
 .body dt{color:var(--mut)}.body dd{margin:0;overflow-wrap:anywhere}
 .body .act{display:flex;gap:4px;margin-top:6px;justify-content:flex-end}
-.body .act button{min-height:40px;font-size:14px;padding:6px 10px}
+.body .act button{min-height:46px;font-size:16px;padding:6px 12px}
 .lag{font-size:13px;color:var(--ok);font-weight:600}.lag.slow{color:var(--mut)}
 @media(max-width:520px){.tl::before{left:6px}.it{grid-template-columns:minmax(0,1fr);padding-left:26px}.it::before{left:1px}.when{text-align:left;display:flex;gap:8px;align-items:baseline;margin-bottom:6px}.when b{font-size:20px}}
 </style>
@@ -198,9 +223,10 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .mic button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 #partial{font-size:14px;color:var(--mut);font-style:italic}
 .eqf{border:0;padding:0;margin:0;display:grid;gap:8px}.eqf legend{font-weight:600;font-size:15px;padding:0;margin-bottom:6px}.eqf legend small{font-weight:400;color:var(--mut)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.eqc{min-height:40px;padding:6px 12px;border-radius:99px;font-size:15px;font-weight:500}.eqrows{display:grid;gap:6px}.eqr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:6px;align-items:center;background:light-dark(#fff8d6,#2a2610);border-left:4px solid var(--y);border-radius:8px;padding:6px}.eqr .em{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.eqc{min-height:48px;padding:8px 14px;border-radius:99px;font-size:17px;font-weight:500}.eqrows{display:grid;gap:6px}.eqr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:6px;align-items:center;background:light-dark(#fff8d6,#2a2610);border-left:4px solid var(--y);border-radius:8px;padding:6px}.eqr .em{font-weight:600}
 .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 </style>
+<div id="toast" role="status" aria-live="polite"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="panel" id="panel"></div></div>
 
 <script>
@@ -228,6 +254,21 @@ const TYPES=['Conversation','Meeting','Phone call','Email / letter / text','Inci
 let cases=[],current=null,newestFirst=false,query='';
 const KEY='casefile.v1',BKEY='casefile.lastBackup';
 const canShare=!!navigator.share;
+const PKEY='casefile.prefs';
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let P={myEq:[],names:[],stewName:'',stewPhone:''};
+try{const p=JSON.parse(localStorage.getItem(PKEY)||'null');if(p&&typeof p==='object')P=Object.assign(P,p)}catch(e){}
+P.myEq=normEq(P.myEq);P.names=(Array.isArray(P.names)?P.names:[]).filter(x=>typeof x==='string');
+function savePrefs(){try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}}
+function learnNames(str){
+  String(str||'').split(/,|;|\n|&|\band\b/i).map(t=>t.trim().replace(/\.$/,'')).filter(t=>t.length>=2&&t.length<=40&&!/^(me|myself|i|none|n\/a|nobody)$/i.test(t))
+   .reverse().forEach(t=>{P.names=[t,...P.names.filter(x=>x.toLowerCase()!==t.toLowerCase())]});
+  P.names=P.names.slice(0,30);
+}
+function learnEq(rows){normEq(rows).filter(r=>r.n).reverse().forEach(r=>{P.myEq=[r,...P.myEq.filter(x=>eqLabel(x).toLowerCase()!==eqLabel(r).toLowerCase())]});P.myEq=P.myEq.slice(0,12)}
+let toastT=null;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+let showDl=false;
 
 function status(t){$('#status').textContent=t||''}
 
@@ -294,24 +335,24 @@ function renderCase(){
   m.innerHTML=`
   <button type="button" class="back ghost" data-act="back" style="padding-left:0">← All cases</button>
   <div class="hd"><div><h2>${esc(c.title||'Untitled case')}</h2>
-    <div class="meta"><span class="chip">${esc(c.cat||'Other')}</span><span class="chip hot">${esc(c.status||'')}</span>${c.art?`<span class="chip done">Contract: ${esc(c.art)}</span>`:''}${c.stew?`<span class="chip done">Steward: ${esc(c.stew)}</span>`:''}</div></div>
+    <div class="meta">${c.cat?`<span class="chip">${esc(c.cat)}</span>`:''}<span class="chip hot">${esc(c.status||'')}</span>${c.art?`<span class="chip done">Contract: ${esc(c.art)}</span>`:''}${c.stew?`<span class="chip done">Steward: ${esc(c.stew)}</span>`:''}</div></div>
     <div class="btns"><button type="button" class="pri" data-act="log">+ Log entry</button><button type="button" data-act="edit">Edit details</button></div></div>
   <div class="facts">
     <div><span>Entries</span><b>${es.length}</b></div>
     <div><span>Days since</span><b>${first?Math.max(0,days(first,today()))+' days':'–'}</b></div>
     <div><span>Next deadline</span><b>${nd?esc(fmtD(nd.date).replace(/, \d{4}$/,'')):'None set'}</b></div>
   </div>
-  <section class="sec"><h3>Deadlines</h3>
+  ${(!dls.length&&!showDl)?`<section class="sec"><button type="button" data-act="showdl">+ Add a deadline</button></section>`:`  <section class="sec"><h3>Deadlines</h3>
     <div class="dl">${dls.length?dls.map(d=>{const late=!d.done&&days(today(),d.date)<0;return`<div class="dr ${late?'late':''} ${d.done?'isdone':''}"><input type="checkbox" aria-label="Mark done" data-dl="${esc(d.id)}" ${d.done?'checked':''}><div class="t"><b>${esc(d.label)}</b><small>${esc(fmtD(d.date))}</small></div>${dChip(d)}<button type="button" class="ghost" aria-label="Remove deadline" data-rmdl="${esc(d.id)}">✕</button></div>`}).join(''):'<p style="color:var(--mut);margin:0">Add the dates that matter: grievance filing limit, step meetings, when a response is due.</p>'}</div>
     <div class="addd"><input type="text" id="dLabel" placeholder="e.g. Step 1 grievance must be filed"><input type="date" id="dDate"><button type="button" class="dk" data-act="adddl">Add</button></div>
-  </section>
+  </section>`}
   <section class="sec"><h3>Timeline</h3>
-    <div class="tlbar"><input type="search" id="q" placeholder="Search this case" aria-label="Search entries"><button type="button" data-act="order">${newestFirst?'Newest first':'Oldest first'}</button><button type="button" data-act="copy">Copy for steward</button>${canShare?'<button type="button" data-act="share">Send…</button>':'<button type="button" data-act="dl">Download .txt</button>'}</div>
+    <div class="tlbar"><input type="search" id="q" placeholder="Search this case" aria-label="Search entries"><button type="button" data-act="order">${newestFirst?'Newest first':'Oldest first'}</button><button type="button" class="pri" data-act="stew">Text to steward</button><button type="button" data-act="copy">Copy for steward</button>${canShare?'<button type="button" data-act="share">Send…</button>':'<button type="button" data-act="dl">Download .txt</button>'}</div>
     ${shown.length?`<ol class="tl">${shown.map(e=>{const lag=e.stamp?days(e.date,ymd(new Date(e.stamp))):null;return`<li class="it"><div class="when"><b>${esc(fmtD(e.date).replace(/, \d{4}$/,''))}</b><small>${esc(pd(e.date)?.getFullYear()||'')} ${esc(fmtT(e.time))}</small></div><div class="body"><div class="ty"><strong>${esc(e.type)}</strong>${lag!==null?`<span class="lag ${lag>0?'slow':''}">${lag<=0?'Logged same day':`Logged ${lag} day${lag===1?'':'s'} later`}</span>`:''}</div>${e.what?`<p>${esc(e.what)}</p>`:''}<dl>${e.eq?`<dt>On when it happened</dt><dd>${esc(e.eq)}</dd>`:''}${eqDayText(e)?`<dt>Ran that day</dt><dd>${esc(eqDayText(e))}</dd>`:''}${e.who?`<dt>Who</dt><dd>${esc(e.who)}</dd>`:''}${e.wit?`<dt>Witnesses</dt><dd>${esc(e.wit)}</dd>`:''}${e.ev?`<dt>Proof</dt><dd>${esc(e.ev)}</dd>`:''}${e.fu?`<dt>Follow up</dt><dd>${esc(e.fu)}</dd>`:''}</dl><div class="act"><button type="button" class="ghost" data-ed="${esc(e.id)}">Edit</button><button type="button" class="ghost" data-rme="${esc(e.id)}">Delete</button></div></div></li>`}).join('')}</ol>`
     :`<div class="empty">${keepQ?'Nothing matches that search.':'No entries yet. Log the first thing that happened: who, what was said, when, and who saw it.'}</div>`}
   </section>
   <div style="margin-top:30px;border-top:1px solid var(--line);padding-top:14px"><button type="button" class="ghost" style="color:var(--red)" data-act="delcase">Delete this case</button></div>`;
-  $('#dLabel').value=keepL;$('#dDate').value=keepD;$('#q').value=keepQ;
+  if($('#dLabel')){$('#dLabel').value=keepL;$('#dDate').value=keepD}$('#q').value=keepQ;
 }
 
 /* ---------- export ---------- */
@@ -346,10 +387,10 @@ function closeSheet(){$('#sheet').classList.remove('open');$('#panel').innerHTML
 const opt=(arr,v)=>arr.map(a=>`<option ${a===v?'selected':''}>${esc(a)}</option>`).join('');
 
 function caseSheet(c){
-  const n=!c;c=c||{opened:today(),cat:CATS[0],status:STATS[0]};
+  const n=!c;c=c||{opened:today(),cat:'',status:STATS[0],stew:P.stewName};
   openSheet(`<h3 id="sheetTitle">${n?'New case':'Case details'}</h3><form class="fl" id="cForm">
   <label>What’s the problem?<input type="text" id="cTitle" required value="${esc(c.title||'')}" placeholder="e.g. Shorted holiday pay, Thanksgiving week"></label>
-  <div class="two"><label>Type<select id="cCat">${opt(CATS,c.cat)}</select></label><label>Status<select id="cStatus">${opt(STATS,c.status)}</select></label></div>
+  <div class="two"><label>Type<select id="cCat" required><option value="" disabled ${c.cat?'':'selected'}>Pick a type</option>${opt(c.cat&&!CATS.includes(c.cat)?[...CATS,c.cat]:CATS,c.cat)}</select></label><label>Status<select id="cStatus">${opt(STATS,c.status)}</select></label></div>
   <div class="two"><label>Contract article <small>if you know it</small><input type="text" id="cArt" value="${esc(c.art||'')}" placeholder="e.g. Art. 12, Sec. 3"></label><label>Steward<input type="text" id="cStew" value="${esc(c.stew||'')}"></label></div>
   <label>Started<input type="date" id="cOpen" value="${esc(c.opened||today())}"></label>
   <label>Short summary <small>what you want fixed</small><textarea id="cSum" style="min-height:80px">${esc(c.summary||'')}</textarea></label>
@@ -357,7 +398,8 @@ function caseSheet(c){
   $('#cForm').onsubmit=ev=>{ev.preventDefault();
     const o=n?{id:uid(),entries:[],deadlines:[]}:JSON.parse(JSON.stringify(c));
     Object.assign(o,{title:$('#cTitle').value.trim(),cat:$('#cCat').value,status:$('#cStatus').value,art:$('#cArt').value.trim(),stew:$('#cStew').value.trim(),opened:$('#cOpen').value,summary:$('#cSum').value.trim()});
-    current=o.id;closeSheet();save(o);
+    if(o.stew&&!P.stewName){P.stewName=o.stew;savePrefs()}
+    current=o.id;showDl=false;closeSheet();save(o);toast(n?'Case started ✓':'Saved ✓');
     if(n&&pendingLog){pendingLog=false;entrySheet(o)}
   };
 }
@@ -371,17 +413,28 @@ function entrySheet(c,e){
   <form class="fl" id="eForm">
   <div class="two"><label>Date<input type="date" id="eDate" value="${esc(e.date)}" required></label><label>Time<input type="time" id="eTime" value="${esc(e.time||'')}"></label></div>
   <label>What kind<select id="eType">${opt(TYPES,e.type)}</select></label>
-  <fieldset class="eqf"><legend>Equipment you ran that day <small>tap to add, then enter its number</small></legend>
+  <label>What happened / what was said <small>exact words in quotes</small><textarea id="eWhat" required>${esc(e.what||'')}</textarea></label>
+  <p style="margin:-6px 0 0;font-size:14px;color:var(--mut)">Tip: tap the mic on your keyboard to talk instead of type.</p>
+  <label>Who was involved<input type="text" id="eWho" value="${esc(e.who||'')}" placeholder="Names and roles"></label>
+  <div class="nchips" data-for="eWho"></div>
+  <details class="more" id="eqBox" ${(rows.length||e.eq)?'open':''}><summary>Machines <small>optional: only if a machine is part of it</small></summary>
+  <div class="fl" style="margin:6px 0 12px">
+  <fieldset class="eqf"><legend>Machines you ran that day</legend>
+    ${P.myEq.length?`<div class="sub">Your machines <small>tap to add</small></div><div class="chips" id="myEqChips">${P.myEq.map((r,i)=>`<button type="button" class="eqc mine" data-my="${i}">+ ${esc(eqLabel(r))}</button>`).join('')}</div><div class="sub" style="margin-top:6px">Other machines <small>tap, then enter its number</small></div>`:'<div class="sub"><small>Tap a machine, then enter its number. Next time it’s saved as a one-tap button.</small></div>'}
     <div class="chips" id="eqChips">${EQUIP.map(x=>`<button type="button" class="eqc" data-eq="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>
     <div id="eqRows" class="eqrows"></div>
   </fieldset>
   <label>On it when this happened<select id="eEq"></select></label>
-  <label>What happened / what was said <small>exact words in quotes</small><textarea id="eWhat" required>${esc(e.what||'')}</textarea></label>
-  <p style="margin:-6px 0 0;font-size:13px;color:var(--mut)">Tip: tap the mic on your keyboard to talk instead of type.</p>
-  <label>Who was involved<input type="text" id="eWho" value="${esc(e.who||'')}" placeholder="Names and roles"></label>
-  <label>Witnesses<input type="text" id="eWit" value="${esc(e.wit||'')}"></label>
-  <label>Proof <small>pay stub, letter, text, photo, and where it is</small><input type="text" id="eEv" value="${esc(e.ev||'')}"></label>
-  <label>Follow up <small>what’s next and by when</small><input type="text" id="eFu" value="${esc(e.fu||'')}"></label>
+  </div>
+  </details>
+  <details class="more" ${(e.wit||e.ev||e.fu)?'open':''}><summary>More details <small>witnesses, proof, follow up</small></summary>
+    <div class="fl" style="margin:6px 0 12px">
+    <label>Witnesses<input type="text" id="eWit" value="${esc(e.wit||'')}"></label>
+    <div class="nchips" data-for="eWit"></div>
+    <label>Proof <small>pay stub, letter, text, photo, and where it is</small><input type="text" id="eEv" value="${esc(e.ev||'')}"></label>
+    <label>Follow up <small>what’s next and by when</small><input type="text" id="eFu" value="${esc(e.fu||'')}"></label>
+    </div>
+  </details>
   <div class="foot"><button type="button" data-act="close">Cancel</button><button class="pri" type="submit">${n?'Save entry':'Save changes'}</button></div></form>`);
   const readRows=()=>[...document.querySelectorAll('#eqRows .eqr')].map(r=>({m:r.querySelector('.em').value.trim(),n:r.querySelector('.en').value.trim()})).filter(r=>r.m);
   const fillEq=keep=>{const sel=$('#eEq'),opts=['',...readRows().map(eqLabel),'Not on equipment'];const cur=keep??sel.value;
@@ -393,13 +446,37 @@ function entrySheet(c,e){
   $('#eqChips').onclick=ev=>{const b=ev.target.closest('.eqc');if(!b)return;const keep=$('#eEq').value;rows=readRows();rows.push({m:b.dataset.eq==='Other'?'':b.dataset.eq,n:''});drawRows();fillEq(keep);const last=[...document.querySelectorAll('#eqRows .eqr')].pop();(b.dataset.eq==='Other'?last.querySelector('.em'):last.querySelector('.en')).focus()};
   $('#eqRows').onclick=ev=>{const b=ev.target.closest('[data-rmrow]');if(!b)return;const keep=$('#eEq').value;rows=readRows();rows.splice(+b.dataset.rmrow,1);drawRows();fillEq(keep)};
   $('#eqRows').oninput=()=>{fillEq()};
+  const myc=$('#myEqChips');if(myc)myc.onclick=ev=>{const b=ev.target.closest('[data-my]');if(!b)return;const r=P.myEq[+b.dataset.my];if(!r)return;const keep=$('#eEq').value;rows=readRows();
+    if(!rows.some(x=>eqLabel(x).toLowerCase()===eqLabel(r).toLowerCase()))rows.push({m:r.m,n:r.n});drawRows();fillEq(keep)};
+  const drawNames=id=>{const box=document.querySelector(`.nchips[data-for="${id}"]`),inp=$('#'+id);if(!box||!inp)return;const cur=inp.value.toLowerCase();
+    box.innerHTML=P.names.filter(nm=>!cur.includes(nm.toLowerCase())).slice(0,8).map(nm=>`<button type="button" class="nc" data-name="${esc(nm)}">+ ${esc(nm)}</button>`).join('')};
+  ['eWho','eWit'].forEach(id=>{drawNames(id);$('#'+id).addEventListener('input',()=>drawNames(id));
+    document.querySelector(`.nchips[data-for="${id}"]`).onclick=ev=>{const b=ev.target.closest('[data-name]');if(!b)return;const inp=$('#'+id),v=inp.value.trim().replace(/,\s*$/,'');inp.value=v?v+', '+b.dataset.name:b.dataset.name;drawNames(id)}});
   $('#eForm').onsubmit=ev=>{ev.preventDefault();
     const cc=JSON.parse(JSON.stringify(cases.find(x=>x.id===c.id)||c));cc.entries=cc.entries||[];
     const v={date:$('#eDate').value,time:$('#eTime').value,type:$('#eType').value,eq:$('#eEq').value,eqDay:readRows(),what:$('#eWhat').value.trim(),who:$('#eWho').value.trim(),wit:$('#eWit').value.trim(),ev:$('#eEv').value.trim(),fu:$('#eFu').value.trim()};
     if(n)cc.entries.push(Object.assign({id:uid(),stamp:Date.now()},v));
     else{const i=cc.entries.findIndex(x=>x.id===e.id);if(i>=0)cc.entries[i]=Object.assign({},cc.entries[i],v,{edited:Date.now()})}
-    closeSheet();save(cc);
+    learnNames(v.who);learnNames(v.wit);learnEq(v.eqDay);savePrefs();
+    closeSheet();save(cc);toast(n?'Entry saved ✓':'Changes saved ✓');
   };
+}
+function prefsSheet(note){
+  let eqs=P.myEq.slice(),nms=P.names.slice();
+  openSheet(`<h3 id="sheetTitle">My settings</h3>${note?`<p style="margin:-6px 0 12px;font-weight:600">${esc(note)}</p>`:''}<form class="fl" id="pForm">
+  <label>Steward’s name<input type="text" id="pName" value="${esc(P.stewName)}"></label>
+  <label>Steward’s cell <small>used by Text to steward</small><input type="tel" id="pPhone" inputmode="tel" autocomplete="off" value="${esc(P.stewPhone)}" placeholder="(555) 555-0123"></label>
+  <div><b>Your machines</b> <small style="color:var(--mut)">saved when you log a machine with its number</small><div class="plist" id="pEq"></div></div>
+  <div><b>Saved names</b> <small style="color:var(--mut)">tap-to-add names in the log form</small><div class="plist" id="pNames"></div></div>
+  <div class="foot"><button type="button" data-act="close">Cancel</button><button class="pri" type="submit">Save</button></div></form>`);
+  const draw=()=>{
+    $('#pEq').innerHTML=eqs.length?eqs.map((r,i)=>`<div><span>${esc(eqLabel(r))}</span><button type="button" class="ghost" data-rq="${i}" aria-label="Remove ${esc(eqLabel(r))}">✕</button></div>`).join(''):'<div class="none">None yet.</div>';
+    $('#pNames').innerHTML=nms.length?nms.map((x,i)=>`<div><span>${esc(x)}</span><button type="button" class="ghost" data-rn="${i}" aria-label="Remove ${esc(x)}">✕</button></div>`).join(''):'<div class="none">None yet.</div>';
+  };
+  draw();
+  $('#pEq').onclick=ev=>{const b=ev.target.closest('[data-rq]');if(b){eqs.splice(+b.dataset.rq,1);draw()}};
+  $('#pNames').onclick=ev=>{const b=ev.target.closest('[data-rn]');if(b){nms.splice(+b.dataset.rn,1);draw()}};
+  $('#pForm').onsubmit=ev=>{ev.preventDefault();P.stewName=$('#pName').value.trim();P.stewPhone=$('#pPhone').value.trim();P.myEq=eqs;P.names=nms;savePrefs();closeSheet();render();toast('Settings saved ✓')};
 }
 function confirmSheet(msg,yes,fn){
   openSheet(`<h3 id="sheetTitle">Are you sure?</h3><p>${esc(msg)}</p><div class="foot"><button type="button" data-act="close">Keep it</button><button type="button" class="dk" id="yes" style="background:var(--red);border-color:var(--red);color:#fff">${esc(yes)}</button></div>`);
@@ -411,19 +488,23 @@ document.addEventListener('click',async ev=>{
   const t=ev.target.closest('button,[data-dl]');if(!t)return;
   const c=cases.find(x=>x.id===current);
   if(t.id==='newCase'){caseSheet();return}
-  if(t.dataset.act==='backup'){const d=new Date();const ok=await fileOut(`casefile-backup-${ymd(d)}.json`,JSON.stringify({app:'casefile',v:1,saved:Date.now(),cases},null,1),'application/json');if(ok){try{localStorage.setItem(BKEY,String(Date.now()))}catch(e){}bkInfo()}return}
+  if(t.id==='prefsBtn'){prefsSheet();return}
+  if(t.dataset.act==='backup'){const d=new Date();const ok=await fileOut(`casefile-backup-${ymd(d)}.json`,JSON.stringify({app:'casefile',v:1,saved:Date.now(),cases,prefs:P},null,1),'application/json');if(ok){try{localStorage.setItem(BKEY,String(Date.now()))}catch(e){}bkInfo();toast('Backup saved ✓')}return}
   if(t.dataset.act==='restore'){$('#restoreFile').click();return}
   if(t.id==='quickLog'){if(c)entrySheet(c);else if(cases.length===1){current=cases[0].id;render();entrySheet(cases[0])}else if(cases.length){status('Pick a case first, then log.');setTimeout(()=>status(''),3000)}else{pendingLog=true;caseSheet()}return}
-  if(t.dataset.open){current=t.dataset.open;query='';render();window.scrollTo({top:0});return}
+  if(t.dataset.open){current=t.dataset.open;query='';showDl=false;render();window.scrollTo({top:0});return}
   const a=t.dataset.act;
   if(a==='close'){pendingLog=false;closeSheet();return}
   if(a==='back'){current=null;render();return}
   if(!c)return;
   if(a==='log')entrySheet(c);
+  else if(a==='showdl'){showDl=true;renderCase();$('#dLabel')&&$('#dLabel').focus()}
+  else if(a==='stew'){const ph=String(P.stewPhone||'').replace(/[^\d+]/g,'');if(!ph){prefsSheet('Add your steward’s cell number once, then tap Text to steward again.');return}
+    location.href='sms:'+ph+(isIOS?'&':'?')+'body='+encodeURIComponent(exportText(c))}
   else if(a==='edit')caseSheet(c);
   else if(a==='order'){newestFirst=!newestFirst;renderCase()}
   else if(a==='adddl'){const l=$('#dLabel').value.trim(),d=$('#dDate').value;if(!l||!d){status('Add a label and a date for the deadline.');setTimeout(()=>status(''),3000);return}
-    const cc=JSON.parse(JSON.stringify(c));cc.deadlines=(cc.deadlines||[]).concat({id:uid(),label:l,date:d,done:false});$('#dLabel').value='';$('#dDate').value='';save(cc)}
+    const cc=JSON.parse(JSON.stringify(c));cc.deadlines=(cc.deadlines||[]).concat({id:uid(),label:l,date:d,done:false});$('#dLabel').value='';$('#dDate').value='';save(cc);toast('Deadline added ✓')}
   else if(t.dataset.rmdl){const cc=JSON.parse(JSON.stringify(c));cc.deadlines=cc.deadlines.filter(x=>x.id!==t.dataset.rmdl);save(cc)}
   else if(t.dataset.ed){const e=(c.entries||[]).find(x=>x.id===t.dataset.ed);if(e)entrySheet(c,e)}
   else if(t.dataset.rme){confirmSheet('This entry will be removed from the timeline for good.','Delete entry',()=>{const cc=JSON.parse(JSON.stringify(c));cc.entries=cc.entries.filter(x=>x.id!==t.dataset.rme);save(cc)})}
@@ -445,7 +526,9 @@ $('#restoreFile').addEventListener('change',async ev=>{
   if(!list){status('That file is not a Case File backup.');return}
   const clean=list.filter(c=>c&&typeof c==='object'&&typeof c.id==='string').map(c=>({...c,entries:Array.isArray(c.entries)?c.entries:[],deadlines:Array.isArray(c.deadlines)?c.deadlines:[]}));
   confirmSheet(`Restore ${clean.length} case${clean.length===1?'':'s'} from this backup? Any matching cases on this phone get replaced with the backup copy. Everything else stays.`,'Restore',()=>{
-    const map=new Map(cases.map(c=>[c.id,c]));clean.forEach(c=>map.set(c.id,c));cases=[...map.values()];saveAll();current=null;render();status('');
+    const map=new Map(cases.map(c=>[c.id,c]));clean.forEach(c=>map.set(c.id,c));cases=[...map.values()];saveAll();
+    const bp=data&&data.prefs;if(bp&&typeof bp==='object'){learnEq(bp.myEq);if(Array.isArray(bp.names))learnNames(bp.names.filter(x=>typeof x==='string').join(','));if(!P.stewName&&typeof bp.stewName==='string')P.stewName=bp.stewName;if(!P.stewPhone&&typeof bp.stewPhone==='string')P.stewPhone=bp.stewPhone;savePrefs()}
+    current=null;render();status('');toast('Restored ✓');
   });
 });
 $('#sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet'){pendingLog=false;closeSheet()}});
@@ -456,11 +539,23 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#sheet').class
   const SAY=[
     "Welcome to Case File. It's a private notebook for problems at work, like a short paycheck, a write-up, or a denied holiday. Everything you put in stays on your phone. Nobody else can see it.",
     "Step one. Tap New case, and give the problem a short name.",
-    "Step two. Every time something happens, tap Log what happened. Do it the same day. Put in the date, tap the machines you ran that day and enter each machine's number, then pick the one you were on. Write what was said, using exact words in quotes, and list who was there.",
+    "Step two. Every time something happens, tap Log what happened. Do it the same day. Write what was said, using exact words in quotes, and who was there. If a machine is part of it, open Machines and tap the ones you ran that day. After the first time, your usual machines show up as one-tap yellow buttons. Witnesses and proof are under More details.",
     "Step three. Add any deadlines, like when a grievance has to be filed. The app counts down the days and turns red when you're late.",
-    "Step four. When you're ready to talk to your steward, open the case and tap Copy for steward, or Send. You'll get a clean, dated timeline. And every week or two, tap Save backup and email the file to yourself, so you never lose your notes."
+    "Step four. Put your steward's name and cell number in Settings one time. Then open a case and tap Text to steward, and a clean, dated timeline goes right into a text. And every week or two, tap Save backup and email the file to yourself, so you never lose your notes."
   ];
-  const tb=$('#tbox'),tp=$('#tPlay'),th=$('#tHide'),syn=window.speechSynthesis;
+  const tb=$('#tbox'),tp=$('#tPlay'),th=$('#tHide'),syn=window.speechSynthesis,vs=$('#tVoice'),vr=$('#tRate');
+  const VK='casefile.voice';let vpref={};try{vpref=JSON.parse(localStorage.getItem(VK)||'{}')||{}}catch(e){}
+  if(vpref.rate)vr.value=String(vpref.rate);
+  const enVoices=()=>{try{return (syn.getVoices()||[]).filter(v=>/^en/i.test(v.lang))}catch(e){return[]}};
+  const vlabel=v=>v.name.replace(/\s*\(.*?\)\s*/g,' ').trim()+(/en-US/i.test(v.lang)?'':' · '+v.lang.replace(/^en-/i,''));
+  const fillVoices=()=>{const list=enVoices();if(!list.length)return;$('#tVoiceRow').hidden=false;
+    const def=list.find(v=>/en-US/i.test(v.lang)&&/Samantha|Aaron|Nicky|Google US/i.test(v.name))||list.find(v=>/en-US/i.test(v.lang))||list[0];
+    const want=vpref.name&&list.some(v=>v.name===vpref.name)?vpref.name:def.name;
+    vs.innerHTML=list.map(v=>`<option value="${esc(v.name)}" ${v.name===want?'selected':''}>${esc(vlabel(v))}</option>`).join('')};
+  const saveV=()=>{vpref={name:vs.value,rate:+vr.value};try{localStorage.setItem(VK,JSON.stringify(vpref))}catch(e){}};
+  if(syn){fillVoices();try{syn.addEventListener('voiceschanged',fillVoices)}catch(e){}}
+  vs.addEventListener('change',()=>{saveV();if(playing){stop()}tp.click()});
+  vr.addEventListener('change',()=>{saveV();if(playing){stop();tp.click()}});
   let playing=false,idx=0;
   const mark=i=>document.querySelectorAll('.tsteps li').forEach(li=>li.classList.toggle('on',+li.dataset.say===i));
   const setMin=m=>{tb.classList.toggle('min',m);th.textContent=m?'Show':'Hide';try{localStorage.setItem('casefile.tutMin',m?'1':'0')}catch(e){}};
@@ -468,9 +563,9 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#sheet').class
   const speak=i=>{
     if(!playing||i>=SAY.length){stop();return}
     idx=i;mark(i);
-    const u=new SpeechSynthesisUtterance(SAY[i]);u.lang='en-US';u.rate=0.98;
-    const v=(syn.getVoices()||[]).find(v=>/en-US/i.test(v.lang)&&/Samantha|Aaron|Nicky|Google US/i.test(v.name))||(syn.getVoices()||[]).find(v=>/^en/i.test(v.lang));
-    if(v)u.voice=v;
+    const u=new SpeechSynthesisUtterance(SAY[i]);u.lang='en-US';u.rate=+vr.value||1;
+    const list=enVoices(),v=list.find(x=>x.name===vs.value)||list.find(x=>/en-US/i.test(x.lang));
+    if(v){u.voice=v;u.lang=v.lang}
     u.onend=()=>speak(i+1);u.onerror=()=>stop();
     syn.speak(u);
   };
