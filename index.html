@@ -55,6 +55,22 @@ details.more>summary{min-height:50px;display:flex;align-items:center;gap:8px;fon
 details.more>summary small{font-weight:400;color:var(--mut)}
 .plist{display:grid;gap:6px;margin-top:6px}.plist div{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:8px;padding:4px 4px 4px 12px}.plist span{flex:1}
 .plist .none{color:var(--mut);font-size:15px;background:none;padding:0}
+/* photos & video */
+.mpick{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.mbtn{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:8px 16px;border-radius:10px;border:2px dashed var(--ink);font-weight:700;cursor:pointer;background:var(--card)}
+.mbtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
+.mmsg{font-size:15px;color:var(--mut)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:8px}.mgrid:empty{display:none}
+.mt{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;padding:0;border:0;background:#2a2d31;min-height:0;display:block;width:100%}
+.mt img{width:100%;height:100%;object-fit:cover;display:block}
+.mt .play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:28px;text-shadow:0 1px 6px #000;pointer-events:none}
+.mt .gone{position:absolute;inset:0;display:grid;place-items:center;color:#ddd;font-size:12px;padding:6px;text-align:center}
+.mt .x{position:absolute;top:4px;right:4px;width:32px;height:32px;min-height:32px;border-radius:50%;padding:0;border:0;background:rgb(0 0 0 / .65);color:#fff;font-size:16px;display:grid;place-items:center}
+#viewer{position:fixed;inset:0;z-index:30;background:rgb(0 0 0 / .92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+#viewer.open{display:flex}
+#vBody{max-width:100%;max-height:78dvh;display:flex;align-items:center;justify-content:center}
+#vBody img,#vBody video{max-width:100%;max-height:78dvh;border-radius:8px}
+#viewer .vb{display:flex;gap:10px}#viewer .vb button{min-width:120px}
 #toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ok);color:#fff;font-weight:700;font-size:18px;padding:12px 22px;border-radius:99px;box-shadow:0 6px 20px rgb(0 0 0 / .25);transition:opacity .2s,transform .2s;z-index:20;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -99,17 +115,17 @@ details.more>summary small{font-weight:400;color:var(--mut)}
 .tsteps b.n{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--y);color:var(--yk);font-family:"Barlow Condensed",sans-serif;font-size:20px}
 .tsteps strong{display:block}.tsteps span{font-size:15px;color:var(--mut)}
 .tbox.min .tintro,.tbox.min .tsteps,.tbox.min .tvoice{display:none!important}
-.tvoice{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin:12px 0 4px}.tvoice label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.tvoice{display:grid;grid-template-columns:minmax(0,180px);gap:10px;margin:12px 0 4px}.tvoice label{display:grid;gap:4px;font-weight:600;font-size:15px}
 </style>
 <section class="tut" aria-labelledby="tutH">
   <div class="tbox" id="tbox">
     <div class="thd"><h2 id="tutH">How Case File works</h2>
       <div class="tbtns"><button type="button" class="play" id="tPlay" aria-pressed="false">▶ Listen</button><button type="button" id="tHide">Hide</button></div></div>
-    <div class="tvoice" id="tVoiceRow" hidden><label>Voice<select id="tVoice"></select></label><label>Speed<select id="tRate"><option value="0.85">Slower</option><option value="1" selected>Normal</option><option value="1.15">Faster</option></select></label></div>
+    <div class="tvoice" id="tVoiceRow"><label>Speed<select id="tRate"><option value="0.85">Slower</option><option value="1" selected>Normal</option><option value="1.15">Faster</option></select></label></div>
     <p class="tintro" data-say="0">Case File is a private notebook for problems at work, like a short paycheck, a write-up or a denied holiday. Everything stays on your phone. Nobody else can see it.</p>
     <ol class="tsteps">
       <li data-say="1"><b class="n">1</b><div><strong>Start a case</strong><span>Tap New case and name the problem.</span></div></li>
-      <li data-say="2"><b class="n">2</b><div><strong>Log what happened, the same day</strong><span>What was said in exact words and who was there. Machines are optional, and your usual ones become one-tap buttons.</span></div></li>
+      <li data-say="2"><b class="n">2</b><div><strong>Log what happened, the same day</strong><span>What was said in exact words and who was there. Add photos or video as proof. Machines are optional.</span></div></li>
       <li data-say="3"><b class="n">3</b><div><strong>Add deadlines</strong><span>Like when a grievance has to be filed. The app counts down the days.</span></div></li>
       <li data-say="4"><b class="n">4</b><div><strong>Hand it to your steward</strong><span>Save your steward’s number once in Settings, then tap Text to steward for a clean, dated timeline. Tap Save backup now and then.</span></div></li>
     </ol>
@@ -154,6 +170,7 @@ details.more>summary small{font-weight:400;color:var(--mut)}
     <b style="font-family:'Barlow Condensed',sans-serif;font-size:20px">Backup</b>
     <p style="margin:4px 0 10px;font-size:14px;color:var(--mut)" id="bkInfo">Your cases live on this phone only. Save a backup file now and then, and email it to yourself.</p>
     <div class="btns"><button type="button" data-act="backup">Save backup</button><button type="button" data-act="restore">Restore</button></div>
+    <p style="margin:10px 0 0;font-size:14px;color:var(--mut)">Photos and videos stay on this phone and aren’t in the backup. Save important ones to your Photos app with Save / Share.</p>
     <input type="file" id="restoreFile" accept=".json,application/json" hidden>
   </div>
   <p style="font-size:13px;color:var(--mut);margin-top:18px">A personal record-keeping tool, not legal advice. Your contract and your steward decide the deadlines.</p>
@@ -227,6 +244,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 </style>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Photo or video"><div id="vBody"></div><div class="vb"><button type="button" id="vShare" class="pri">Save / Share</button><button type="button" id="vClose">Close</button></div></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="panel" id="panel"></div></div>
 
 <script>
@@ -269,6 +287,48 @@ function learnEq(rows){normEq(rows).filter(r=>r.n).reverse().forEach(r=>{P.myEq=
 let toastT=null;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
 let showDl=false;
+/* ---------- photos & video storage (IndexedDB on this phone) ---------- */
+let idbP=null;
+function idb(){if(idbP)return idbP;idbP=new Promise((res,rej)=>{try{const r=indexedDB.open('casefile-media',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});idbP.catch(()=>{idbP=null});return idbP}
+function mop(mode,fn){return idb().then(d=>new Promise((res,rej)=>{const t=d.transaction('m',mode);const q=fn(t.objectStore('m'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}))}
+async function mput(id,blob){const buf=await blob.arrayBuffer();return mop('readwrite',s=>s.put({buf,type:blob.type||'application/octet-stream'},id))}
+const mget=id=>mop('readonly',s=>s.get(id));
+const mdel=id=>mop('readwrite',s=>s.delete(id)).catch(()=>{});
+const MU={};
+async function mblob(id){const v=await mget(id).catch(()=>null);if(!v)return null;return v.blob||new Blob([v.buf],{type:v.type})}
+async function murl(id){if(MU[id])return MU[id];const b=await mblob(id);if(!b)return null;return MU[id]=URL.createObjectURL(b)}
+function dropMedia(list){(list||[]).forEach(m=>{[m.id,m.poster].filter(Boolean).forEach(id=>{mdel(id);if(MU[id]){URL.revokeObjectURL(MU[id]);delete MU[id]}})})}
+async function shrinkPhoto(file){try{
+  const src=URL.createObjectURL(file);const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+  const w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,1800/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(src);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));return b&&b.size<file.size?b:file}catch(e){return file}}
+async function videoPoster(file){try{
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';const src=URL.createObjectURL(file);v.src=src;
+  await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=rej;setTimeout(rej,8000)});
+  const dur=v.duration||0;v.currentTime=Math.min(0.5,dur/2||0);await new Promise(res=>{v.onseeked=res;setTimeout(res,3000)});
+  if(!v.videoWidth){URL.revokeObjectURL(src);return{dur}}
+  const k=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight));const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);URL.revokeObjectURL(src);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.7));return{b,dur}}catch(e){return null}}
+const MAXV=250*1024*1024;
+function thumbHTML(m,editable){
+  const vid=m.kind==='video';const pic=vid?m.poster:m.id;
+  return `<button type="button" class="mt" data-view="${esc(m.id)}" aria-label="Open ${vid?'video':'photo'}">${pic?`<img alt="" data-thumb="${esc(pic)}">`:''}${vid?'<span class="play">▶</span>':''}${editable?`<span class="x" data-rmm="${esc(m.id)}" role="button" aria-label="Remove">✕</span>`:''}</button>`}
+function fillThumbs(root){(root||document).querySelectorAll('img[data-thumb]:not([src])').forEach(async im=>{const u=await murl(im.dataset.thumb);if(u)im.src=u;else{const t=im.closest('.mt');if(t&&!t.querySelector('.gone'))t.insertAdjacentHTML('beforeend','<span class="gone">Not on this phone</span>')}})}
+let vCur=null;
+async function openViewer(m){
+  vCur=m;const body=$('#vBody');body.innerHTML='<p style="color:#fff">Loading…</p>';$('#viewer').classList.add('open');
+  const u=await murl(m.id);if(!u){body.innerHTML='<p style="color:#fff">This file isn’t on this phone.</p>';return}
+  body.innerHTML=m.kind==='video'?`<video controls playsinline autoplay src="${u}"></video>`:`<img alt="" src="${u}">`;
+}
+function closeViewer(){const v=$('#vBody video');if(v)try{v.pause()}catch(e){}$('#vBody').innerHTML='';$('#viewer').classList.remove('open');vCur=null}
+async function shareMedia(list){
+  const files=[];for(const m of list){const b=await mblob(m.id);if(b)files.push(new File([b],m.name||((m.kind==='video'?'video':'photo')+'.'+((b.type.split('/')[1]||'bin').replace('jpeg','jpg').replace('quicktime','mov'))),{type:b.type}))}
+  if(!files.length){toast('Nothing to share');return}
+  if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files})}catch(e){}return}
+  files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)});
+}
 
 function status(t){$('#status').textContent=t||''}
 
@@ -279,7 +339,7 @@ function save(c){
   const i=cases.findIndex(x=>x.id===c.id); if(i<0)cases.push(c); else cases[i]=c;
   saveAll();render();
 }
-function removeCase(id){cases=cases.filter(c=>c.id!==id);if(current===id)current=null;saveAll();render()}
+function removeCase(id){const gc=cases.find(c=>c.id===id);if(gc)(gc.entries||[]).forEach(x=>dropMedia(x.media));cases=cases.filter(c=>c.id!==id);if(current===id)current=null;saveAll();render()}
 function bkInfo(){
   let t=null;try{t=Number(localStorage.getItem(BKEY))||null}catch(e){}
   const el=$('#bkInfo');if(!el)return;
@@ -348,11 +408,12 @@ function renderCase(){
   </section>`}
   <section class="sec"><h3>Timeline</h3>
     <div class="tlbar"><input type="search" id="q" placeholder="Search this case" aria-label="Search entries"><button type="button" data-act="order">${newestFirst?'Newest first':'Oldest first'}</button><button type="button" class="pri" data-act="stew">Text to steward</button><button type="button" data-act="copy">Copy for steward</button>${canShare?'<button type="button" data-act="share">Send…</button>':'<button type="button" data-act="dl">Download .txt</button>'}</div>
-    ${shown.length?`<ol class="tl">${shown.map(e=>{const lag=e.stamp?days(e.date,ymd(new Date(e.stamp))):null;return`<li class="it"><div class="when"><b>${esc(fmtD(e.date).replace(/, \d{4}$/,''))}</b><small>${esc(pd(e.date)?.getFullYear()||'')} ${esc(fmtT(e.time))}</small></div><div class="body"><div class="ty"><strong>${esc(e.type)}</strong>${lag!==null?`<span class="lag ${lag>0?'slow':''}">${lag<=0?'Logged same day':`Logged ${lag} day${lag===1?'':'s'} later`}</span>`:''}</div>${e.what?`<p>${esc(e.what)}</p>`:''}<dl>${e.eq?`<dt>On when it happened</dt><dd>${esc(e.eq)}</dd>`:''}${eqDayText(e)?`<dt>Ran that day</dt><dd>${esc(eqDayText(e))}</dd>`:''}${e.who?`<dt>Who</dt><dd>${esc(e.who)}</dd>`:''}${e.wit?`<dt>Witnesses</dt><dd>${esc(e.wit)}</dd>`:''}${e.ev?`<dt>Proof</dt><dd>${esc(e.ev)}</dd>`:''}${e.fu?`<dt>Follow up</dt><dd>${esc(e.fu)}</dd>`:''}</dl><div class="act"><button type="button" class="ghost" data-ed="${esc(e.id)}">Edit</button><button type="button" class="ghost" data-rme="${esc(e.id)}">Delete</button></div></div></li>`}).join('')}</ol>`
+    ${shown.length?`<ol class="tl">${shown.map(e=>{const lag=e.stamp?days(e.date,ymd(new Date(e.stamp))):null;return`<li class="it"><div class="when"><b>${esc(fmtD(e.date).replace(/, \d{4}$/,''))}</b><small>${esc(pd(e.date)?.getFullYear()||'')} ${esc(fmtT(e.time))}</small></div><div class="body"><div class="ty"><strong>${esc(e.type)}</strong>${lag!==null?`<span class="lag ${lag>0?'slow':''}">${lag<=0?'Logged same day':`Logged ${lag} day${lag===1?'':'s'} later`}</span>`:''}</div>${e.what?`<p>${esc(e.what)}</p>`:''}<dl>${e.eq?`<dt>On when it happened</dt><dd>${esc(e.eq)}</dd>`:''}${eqDayText(e)?`<dt>Ran that day</dt><dd>${esc(eqDayText(e))}</dd>`:''}${e.who?`<dt>Who</dt><dd>${esc(e.who)}</dd>`:''}${e.wit?`<dt>Witnesses</dt><dd>${esc(e.wit)}</dd>`:''}${e.ev?`<dt>Proof</dt><dd>${esc(e.ev)}</dd>`:''}${e.fu?`<dt>Follow up</dt><dd>${esc(e.fu)}</dd>`:''}</dl>${(e.media||[]).length?`<div class="mgrid" data-ment="${esc(e.id)}">${e.media.map(m=>thumbHTML(m,false)).join('')}</div>`:''}<div class="act">${(e.media||[]).length?`<button type="button" class="ghost" data-shm="${esc(e.id)}">Share ${e.media.length===1?'it':'all '+e.media.length}</button>`:''}<button type="button" class="ghost" data-ed="${esc(e.id)}">Edit</button><button type="button" class="ghost" data-rme="${esc(e.id)}">Delete</button></div></div></li>`}).join('')}</ol>`
     :`<div class="empty">${keepQ?'Nothing matches that search.':'No entries yet. Log the first thing that happened: who, what was said, when, and who saw it.'}</div>`}
   </section>
   <div style="margin-top:30px;border-top:1px solid var(--line);padding-top:14px"><button type="button" class="ghost" style="color:var(--red)" data-act="delcase">Delete this case</button></div>`;
   if($('#dLabel')){$('#dLabel').value=keepL;$('#dDate').value=keepD}$('#q').value=keepQ;
+  fillThumbs(m);
 }
 
 /* ---------- export ---------- */
@@ -376,6 +437,7 @@ function exportText(c){
     if(e.wit)L.push('Witnesses: '+e.wit);
     if(e.ev)L.push('Proof: '+e.ev);
     if(e.fu)L.push('Follow up: '+e.fu);
+    if((e.media||[]).length){const p=e.media.filter(m=>m.kind==='photo').length,v=e.media.length-p;L.push('Attached: '+[p?p+' photo'+(p>1?'s':''):'',v?v+' video'+(v>1?'s':''):''].filter(Boolean).join(', ')+' (kept in the Case File app)')}
     if(e.stamp){const s=new Date(e.stamp);L.push(`(Written ${s.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})} ${s.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})})`)}
   });
   return L.join('\n');
@@ -383,7 +445,8 @@ function exportText(c){
 
 /* ---------- sheets ---------- */
 function openSheet(html){$('#panel').innerHTML=html;$('#sheet').classList.add('open');setTimeout(()=>$('#panel').querySelector('input,textarea,select')?.focus(),30)}
-function closeSheet(){$('#sheet').classList.remove('open');$('#panel').innerHTML=''}
+let sheetCleanup=null;
+function closeSheet(){if(sheetCleanup){const f=sheetCleanup;sheetCleanup=null;try{f()}catch(e){}}$('#sheet').classList.remove('open');$('#panel').innerHTML=''}
 const opt=(arr,v)=>arr.map(a=>`<option ${a===v?'selected':''}>${esc(a)}</option>`).join('');
 
 function caseSheet(c){
@@ -415,6 +478,9 @@ function entrySheet(c,e){
   <label>What kind<select id="eType">${opt(TYPES,e.type)}</select></label>
   <label>What happened / what was said <small>exact words in quotes</small><textarea id="eWhat" required>${esc(e.what||'')}</textarea></label>
   <p style="margin:-6px 0 0;font-size:14px;color:var(--mut)">Tip: tap the mic on your keyboard to talk instead of type.</p>
+  <div><b style="display:block;margin-bottom:6px">Photos &amp; video</b>
+    <div class="mpick"><label class="mbtn">📷 Add photos or video<input type="file" id="mIn" accept="image/*,video/*" multiple aria-label="Add photos or video"></label><span class="mmsg" id="mMsg"></span></div>
+    <div class="mgrid" id="mGrid"></div></div>
   <label>Who was involved<input type="text" id="eWho" value="${esc(e.who||'')}" placeholder="Names and roles"></label>
   <div class="nchips" data-for="eWho"></div>
   <details class="more" id="eqBox" ${(rows.length||e.eq)?'open':''}><summary>Machines <small>optional: only if a machine is part of it</small></summary>
@@ -452,12 +518,38 @@ function entrySheet(c,e){
     box.innerHTML=P.names.filter(nm=>!cur.includes(nm.toLowerCase())).slice(0,8).map(nm=>`<button type="button" class="nc" data-name="${esc(nm)}">+ ${esc(nm)}</button>`).join('')};
   ['eWho','eWit'].forEach(id=>{drawNames(id);$('#'+id).addEventListener('input',()=>drawNames(id));
     document.querySelector(`.nchips[data-for="${id}"]`).onclick=ev=>{const b=ev.target.closest('[data-name]');if(!b)return;const inp=$('#'+id),v=inp.value.trim().replace(/,\s*$/,'');inp.value=v?v+', '+b.dataset.name:b.dataset.name;drawNames(id)}});
+  let media=JSON.parse(JSON.stringify(e.media||[]));const fresh=[],removed=[];let busy=0;
+  const drawM=()=>{const g=$('#mGrid');if(!g)return;g.innerHTML=media.map(m=>thumbHTML(m,true)).join('');fillThumbs(g)};
+  drawM();
+  sheetCleanup=()=>{dropMedia(fresh)};
+  $('#mIn').onchange=async ev=>{
+    const files=[...ev.target.files];ev.target.value='';if(!files.length)return;
+    const msg=$('#mMsg');busy++;
+    for(const f of files){
+      const isV=/^video\//.test(f.type)||/\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name),isP=/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|gif|webp)$/i.test(f.name);
+      if(!isV&&!isP){msg.textContent=f.name+' isn’t a photo or video.';continue}
+      if(isV&&f.size>MAXV){msg.textContent='That video is too big (over 250 MB). Trim it in Photos first.';continue}
+      msg.textContent='Adding '+(isV?'video':'photo')+'…';
+      try{
+        const id='m'+uid();let rec;
+        if(isV){const p=await videoPoster(f);let pid=null;if(p&&p.b){pid='p'+uid();await mput(pid,p.b)}await mput(id,f);rec={id,kind:'video',type:f.type||'video/mp4',name:f.name||'video.mov',size:f.size,poster:pid,dur:p&&p.dur?Math.round(p.dur):0}}
+        else{const b=await shrinkPhoto(f);await mput(id,b);rec={id,kind:'photo',type:b.type||'image/jpeg',name:(f.name||'photo').replace(/\.(heic|heif|png)$/i,'.jpg'),size:b.size}}
+        rec.added=Date.now();media.push(rec);fresh.push(rec);drawM();msg.textContent='';
+      }catch(err){msg.textContent='Couldn’t store that file. Your phone may be low on space.'}
+    }
+    busy--;
+  };
+  $('#mGrid').onclick=ev=>{const x=ev.target.closest('[data-rmm]');if(x){ev.stopPropagation();const id=x.dataset.rmm,m=media.find(y=>y.id===id);media=media.filter(y=>y.id!==id);
+      const fi=fresh.findIndex(y=>y.id===id);if(fi>=0){dropMedia(fresh.splice(fi,1))}else if(m)removed.push(m);drawM();return}
+    const t=ev.target.closest('[data-view]');if(t){const m=media.find(y=>y.id===t.dataset.view);if(m)openViewer(m)}};
   $('#eForm').onsubmit=ev=>{ev.preventDefault();
+    if(busy){toast('Still adding a file…');return}
     const cc=JSON.parse(JSON.stringify(cases.find(x=>x.id===c.id)||c));cc.entries=cc.entries||[];
-    const v={date:$('#eDate').value,time:$('#eTime').value,type:$('#eType').value,eq:$('#eEq').value,eqDay:readRows(),what:$('#eWhat').value.trim(),who:$('#eWho').value.trim(),wit:$('#eWit').value.trim(),ev:$('#eEv').value.trim(),fu:$('#eFu').value.trim()};
+    const v={date:$('#eDate').value,time:$('#eTime').value,type:$('#eType').value,eq:$('#eEq').value,eqDay:readRows(),what:$('#eWhat').value.trim(),who:$('#eWho').value.trim(),wit:$('#eWit').value.trim(),ev:$('#eEv').value.trim(),fu:$('#eFu').value.trim(),media};
     if(n)cc.entries.push(Object.assign({id:uid(),stamp:Date.now()},v));
     else{const i=cc.entries.findIndex(x=>x.id===e.id);if(i>=0)cc.entries[i]=Object.assign({},cc.entries[i],v,{edited:Date.now()})}
     learnNames(v.who);learnNames(v.wit);learnEq(v.eqDay);savePrefs();
+    sheetCleanup=null;dropMedia(removed);
     closeSheet();save(cc);toast(n?'Entry saved ✓':'Changes saved ✓');
   };
 }
@@ -489,6 +581,9 @@ document.addEventListener('click',async ev=>{
   const c=cases.find(x=>x.id===current);
   if(t.id==='newCase'){caseSheet();return}
   if(t.id==='prefsBtn'){prefsSheet();return}
+  if(t.id==='vClose'){closeViewer();return}
+  if(t.id==='vShare'){if(vCur)shareMedia([vCur]);return}
+  if(t.dataset.view&&!t.closest('#mGrid')){const ent=c&&(c.entries||[]).find(x=>(x.media||[]).some(m=>m.id===t.dataset.view));const m=ent&&ent.media.find(m=>m.id===t.dataset.view);if(m)openViewer(m);return}
   if(t.dataset.act==='backup'){const d=new Date();const ok=await fileOut(`casefile-backup-${ymd(d)}.json`,JSON.stringify({app:'casefile',v:1,saved:Date.now(),cases,prefs:P},null,1),'application/json');if(ok){try{localStorage.setItem(BKEY,String(Date.now()))}catch(e){}bkInfo();toast('Backup saved ✓')}return}
   if(t.dataset.act==='restore'){$('#restoreFile').click();return}
   if(t.id==='quickLog'){if(c)entrySheet(c);else if(cases.length===1){current=cases[0].id;render();entrySheet(cases[0])}else if(cases.length){status('Pick a case first, then log.');setTimeout(()=>status(''),3000)}else{pendingLog=true;caseSheet()}return}
@@ -506,8 +601,9 @@ document.addEventListener('click',async ev=>{
   else if(a==='adddl'){const l=$('#dLabel').value.trim(),d=$('#dDate').value;if(!l||!d){status('Add a label and a date for the deadline.');setTimeout(()=>status(''),3000);return}
     const cc=JSON.parse(JSON.stringify(c));cc.deadlines=(cc.deadlines||[]).concat({id:uid(),label:l,date:d,done:false});$('#dLabel').value='';$('#dDate').value='';save(cc);toast('Deadline added ✓')}
   else if(t.dataset.rmdl){const cc=JSON.parse(JSON.stringify(c));cc.deadlines=cc.deadlines.filter(x=>x.id!==t.dataset.rmdl);save(cc)}
+  else if(t.dataset.shm){const ent=(c.entries||[]).find(x=>x.id===t.dataset.shm);if(ent)shareMedia(ent.media||[])}
   else if(t.dataset.ed){const e=(c.entries||[]).find(x=>x.id===t.dataset.ed);if(e)entrySheet(c,e)}
-  else if(t.dataset.rme){confirmSheet('This entry will be removed from the timeline for good.','Delete entry',()=>{const cc=JSON.parse(JSON.stringify(c));cc.entries=cc.entries.filter(x=>x.id!==t.dataset.rme);save(cc)})}
+  else if(t.dataset.rme){confirmSheet('This entry will be removed from the timeline for good.','Delete entry',()=>{const cc=JSON.parse(JSON.stringify(c));const gone=cc.entries.find(x=>x.id===t.dataset.rme);if(gone)dropMedia(gone.media);cc.entries=cc.entries.filter(x=>x.id!==t.dataset.rme);save(cc)})}
   else if(a==='delcase'){confirmSheet(`“${c.title||'Untitled case'}” and all its entries will be deleted for good.`,'Delete case',()=>removeCase(c.id))}
   else if(a==='copy'){try{await navigator.clipboard.writeText(exportText(c));t.textContent='Copied ✓';setTimeout(()=>{t.textContent='Copy for steward'},2000)}catch(e){status('Copy was blocked. Try Download instead.')}}
   else if(a==='share'){try{await navigator.share({title:c.title||'Case timeline',text:exportText(c)})}catch(e){}}
@@ -532,30 +628,23 @@ $('#restoreFile').addEventListener('change',async ev=>{
   });
 });
 $('#sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet'){pendingLog=false;closeSheet()}});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#sheet').classList.contains('open')){pendingLog=false;closeSheet()}});
+document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if($('#viewer').classList.contains('open')){closeViewer();return}if($('#sheet').classList.contains('open')){pendingLog=false;closeSheet()}});
+$('#viewer').addEventListener('click',ev=>{if(ev.target.id==='viewer')closeViewer()});
 
 /* ---------- tutorial ---------- */
 {
   const SAY=[
     "Welcome to Case File. It's a private notebook for problems at work, like a short paycheck, a write-up, or a denied holiday. Everything you put in stays on your phone. Nobody else can see it.",
     "Step one. Tap New case, and give the problem a short name.",
-    "Step two. Every time something happens, tap Log what happened. Do it the same day. Write what was said, using exact words in quotes, and who was there. If a machine is part of it, open Machines and tap the ones you ran that day. After the first time, your usual machines show up as one-tap yellow buttons. Witnesses and proof are under More details.",
+    "Step two. Every time something happens, tap Log what happened. Do it the same day. Write what was said, using exact words in quotes, and who was there. Tap Add photos or video to snap a picture or video of anything that backs it up. If a machine is part of it, open Machines and tap the ones you ran that day. After the first time, your usual machines show up as one-tap yellow buttons. Witnesses and proof are under More details.",
     "Step three. Add any deadlines, like when a grievance has to be filed. The app counts down the days and turns red when you're late.",
     "Step four. Put your steward's name and cell number in Settings one time. Then open a case and tap Text to steward, and a clean, dated timeline goes right into a text. And every week or two, tap Save backup and email the file to yourself, so you never lose your notes."
   ];
-  const tb=$('#tbox'),tp=$('#tPlay'),th=$('#tHide'),syn=window.speechSynthesis,vs=$('#tVoice'),vr=$('#tRate');
+  const tb=$('#tbox'),tp=$('#tPlay'),th=$('#tHide'),syn=window.speechSynthesis,vr=$('#tRate');
   const VK='casefile.voice';let vpref={};try{vpref=JSON.parse(localStorage.getItem(VK)||'{}')||{}}catch(e){}
   if(vpref.rate)vr.value=String(vpref.rate);
   const enVoices=()=>{try{return (syn.getVoices()||[]).filter(v=>/^en/i.test(v.lang))}catch(e){return[]}};
-  const vlabel=v=>v.name.replace(/\s*\(.*?\)\s*/g,' ').trim()+(/en-US/i.test(v.lang)?'':' · '+v.lang.replace(/^en-/i,''));
-  const fillVoices=()=>{const list=enVoices();if(!list.length)return;$('#tVoiceRow').hidden=false;
-    const def=list.find(v=>/en-US/i.test(v.lang)&&/Samantha|Aaron|Nicky|Google US/i.test(v.name))||list.find(v=>/en-US/i.test(v.lang))||list[0];
-    const want=vpref.name&&list.some(v=>v.name===vpref.name)?vpref.name:def.name;
-    vs.innerHTML=list.map(v=>`<option value="${esc(v.name)}" ${v.name===want?'selected':''}>${esc(vlabel(v))}</option>`).join('')};
-  const saveV=()=>{vpref={name:vs.value,rate:+vr.value};try{localStorage.setItem(VK,JSON.stringify(vpref))}catch(e){}};
-  if(syn){fillVoices();try{syn.addEventListener('voiceschanged',fillVoices)}catch(e){}}
-  vs.addEventListener('change',()=>{saveV();if(playing){stop()}tp.click()});
-  vr.addEventListener('change',()=>{saveV();if(playing){stop();tp.click()}});
+  vr.addEventListener('change',()=>{vpref={rate:+vr.value};try{localStorage.setItem(VK,JSON.stringify(vpref))}catch(e){}if(playing){stop();tp.click()}});
   let playing=false,idx=0;
   const mark=i=>document.querySelectorAll('.tsteps li').forEach(li=>li.classList.toggle('on',+li.dataset.say===i));
   const setMin=m=>{tb.classList.toggle('min',m);th.textContent=m?'Show':'Hide';try{localStorage.setItem('casefile.tutMin',m?'1':'0')}catch(e){}};
@@ -564,12 +653,12 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#sheet').class
     if(!playing||i>=SAY.length){stop();return}
     idx=i;mark(i);
     const u=new SpeechSynthesisUtterance(SAY[i]);u.lang='en-US';u.rate=+vr.value||1;
-    const list=enVoices(),v=list.find(x=>x.name===vs.value)||list.find(x=>/en-US/i.test(x.lang));
+    const list=enVoices(),v=list.find(x=>/en-US/i.test(x.lang)&&/Samantha|Aaron|Nicky|Google US/i.test(x.name))||list.find(x=>/en-US/i.test(x.lang))||list[0];
     if(v){u.voice=v;u.lang=v.lang}
     u.onend=()=>speak(i+1);u.onerror=()=>stop();
     syn.speak(u);
   };
-  if(!syn||!window.SpeechSynthesisUtterance){tp.hidden=true}
+  if(!syn||!window.SpeechSynthesisUtterance){tp.hidden=true;$('#tVoiceRow').hidden=true}
   tp.onclick=()=>{
     if(playing){stop();return}
     if(tb.classList.contains('min'))setMin(false);
