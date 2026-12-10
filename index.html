@@ -329,6 +329,113 @@ async function shareMedia(list){
   if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files})}catch(e){}return}
   files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)});
 }
+/* ---------- steward PDF (built on the phone, no internet needed) ---------- */
+const HW={R:[278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584, 761, 556, 556, 222, 556, 333, 1000, 556, 556, 333, 1000, 667, 333, 1000, 556, 611, 556, 556, 222, 222, 333, 333, 350, 556, 1000, 333, 1000, 500, 333, 944, 556, 500, 667, 278, 333, 556, 556, 556, 556, 260, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 556, 537, 278, 333, 333, 365, 556, 834, 834, 834, 611, 667, 667, 667, 667, 667, 667, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 500, 556, 556, 556, 556, 278, 278, 278, 278, 556, 556, 556, 556, 556, 556, 556, 584, 611, 556, 556, 556, 556, 500, 556, 500],B:[278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584, 761, 556, 611, 278, 556, 500, 1000, 556, 556, 333, 1000, 667, 333, 1000, 611, 611, 611, 611, 278, 278, 500, 500, 350, 556, 1000, 333, 1000, 556, 333, 944, 611, 500, 667, 278, 333, 556, 556, 556, 556, 280, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 611, 556, 278, 333, 333, 365, 556, 834, 834, 834, 611, 722, 722, 722, 722, 722, 722, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 556, 556, 556, 556, 556, 278, 278, 278, 278, 611, 611, 611, 611, 611, 611, 611, 584, 611, 611, 611, 611, 611, 556, 611, 556]};
+const WA={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159};
+function waStr(s){let o='';for(const ch of String(s??'')){const c=ch.codePointAt(0);if(c===10){o+='\n';continue}if(c<32)continue;if(c<256)o+=String.fromCharCode(c);else if(WA[c])o+=String.fromCharCode(WA[c]);else if(c===8203||c>0xFFFF||(c>=0x2600&&c<0x2800)||(c>=0xFE00&&c<0xFE10))continue;else o+='?'}return o}
+const tw=(s,b,sz)=>{let w=0;const a=b?HW.B:HW.R;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);w+=c>=32&&c<256?a[c-32]:500}return w*sz/1000};
+function wrapT(s,b,sz,max){const out=[];for(const para of waStr(s).split('\n')){let line='';for(const w of para.split(/ +/)){const t=line?line+' '+w:w;if(tw(t,b,sz)<=max){line=t;continue}if(line)out.push(line);let x=w;while(tw(x,b,sz)>max){let i=x.length;while(i>1&&tw(x.slice(0,i),b,sz)>max)i--;out.push(x.slice(0,i));x=x.slice(i)}line=x}out.push(line)}return out}
+const pesc=s=>s.replace(/[\\()]/g,m=>'\\'+m);
+const rgb=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(' ');
+async function jpegFor(id,max){
+  const b=await mblob(id);if(!b)return null;const u=URL.createObjectURL(b);
+  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
+    const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    const jb=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));if(!jb)return null;return{bytes:new Uint8Array(await jb.arrayBuffer()),w:c.width,h:c.height}}
+  catch(e){return null}finally{URL.revokeObjectURL(u)}}
+async function buildPDF(c){
+  const PW=612,PH=792,M=46,CW=PW-2*M,TOP=PH-78,BOT=58;
+  const YEL='#F5C400',INK='#1C1E20',MUT='#5D6166',GRN='#3D6B2F',LN='#DCDAD3',CARD='#F6F5F1',RED='#C62F1A';
+  const pages=[];let cur='',y=TOP;const imgs=[];
+  const T=(x,yy,s,{b=false,sz=10.5,col=INK,right=false}={})=>{s=waStr(s);if(right)x-=tw(s,b,sz);cur+='BT /'+(b?'F2':'F1')+' '+sz+' Tf '+rgb(col)+' rg '+x.toFixed(2)+' '+yy.toFixed(2)+' Td ('+pesc(s)+') Tj ET\n'};
+  const R=(x,yy,w,h,col)=>{cur+=rgb(col)+' rg '+x.toFixed(2)+' '+yy.toFixed(2)+' '+w.toFixed(2)+' '+h.toFixed(2)+' re f\n'};
+  const L=(x1,y1,x2,y2,col)=>{cur+=rgb(col)+' RG 0.6 w '+x1+' '+y1.toFixed(2)+' m '+x2+' '+y2.toFixed(2)+' l S\n'};
+  const head=()=>{R(0,PH-58,PW,58,YEL);T(M,PH-32,'Case File  |  Steward Timeline',{b:true,sz:17});T(M,PH-48,'Prepared for the union steward. Entries are listed oldest first.',{sz:9});T(PW-M,PH-32,c.title||'',{b:true,sz:9,right:true})};
+  let bar=null;
+  const flushBar=()=>{if(bar!==null&&bar>y){R(M,y,3,bar-y,YEL)}bar=null};
+  const newPage=()=>{const inBar=bar!==null;if(inBar)flushBar();pages.push(cur);cur='';head();y=TOP;if(inBar)bar=y};
+  const need=h=>{if(y-h<BOT)newPage()};
+  head();
+  const startBar=()=>{bar=y};
+  // title
+  for(const ln of wrapT(c.title||'Untitled case',true,17,CW)){need(22);T(M,y-17,ln,{b:true,sz:17});y-=22}
+  y-=6;
+  // info card
+  const info=[['Type',c.cat||'-'],['Status',c.status||'-'],['Contract',c.art||'-'],['Steward',c.stew||P.stewName||'-'],['Started',c.opened?fmtD(c.opened):'-'],['Entries',String((c.entries||[]).length)]];
+  const colW=CW/2,rows=[];for(let i=0;i<info.length;i+=2)rows.push([info[i],info[i+1]]);
+  const rowsL=rows.map(r=>r.map(([k,v])=>wrapT(v,false,10,colW-74)));const ch=rowsL.reduce((a,r)=>a+Math.max(r[0].length,r[1].length)*13+6,0)+10;
+  need(ch);R(M,y-ch,CW,ch,CARD);let yy=y-8;
+  rows.forEach((r,ri)=>{const h=Math.max(rowsL[ri][0].length,rowsL[ri][1].length)*13+6;r.forEach(([k],ci)=>{const x=M+10+ci*colW;T(x,yy-10,k,{b:true,sz:8.5,col:MUT});rowsL[ri][ci].forEach((ln,li)=>T(x+64,yy-10-li*13,ln,{sz:10}))});yy-=h});
+  y-=ch+12;
+  if(c.summary){const ls=wrapT('What I want fixed: '+c.summary,false,10.5,CW);for(const ln of ls){need(14);T(M,y-11,ln,{sz:10.5});y-=14}y-=6}
+  // deadlines
+  const dls=[...(c.deadlines||[])].sort((a,b)=>a.date<b.date?-1:1);
+  if(dls.length){need(40);T(M,y-14,'Deadlines',{b:true,sz:13});y-=24;
+    T(M,y-9,'Date',{b:true,sz:8.5,col:MUT});T(M+90,y-9,'Deadline',{b:true,sz:8.5,col:MUT});T(PW-M,y-9,'Status',{b:true,sz:8.5,col:MUT,right:true});y-=14;L(M,y,PW-M,y,LN);
+    for(const d of dls){const ls=wrapT(d.label,false,10,CW-220);const h=ls.length*13+8;need(h);
+      const n=days(today(),d.date);const st=d.done?'Done':n<0?(-n)+' day'+(n===-1?'':'s')+' late':n===0?'Due today':n+' day'+(n===1?'':'s')+' left';
+      T(M,y-12,fmtD(d.date),{sz:10});ls.forEach((ln,i)=>T(M+90,y-12-i*13,ln,{sz:10}));T(PW-M,y-12,st,{b:true,sz:10,col:d.done?GRN:n<0?RED:INK,right:true});y-=h;L(M,y,PW-M,y,LN)}
+    y-=10}
+  // timeline
+  need(40);T(M,y-14,'Timeline',{b:true,sz:13});y-=26;
+  const es=sortE(c.entries||[]);
+  if(!es.length){T(M,y-11,'No entries yet.',{sz:10.5,col:MUT});y-=16}
+  for(const e of es){
+    need(46);startBar();const X=M+14,EW=CW-14;
+    const lag=e.stamp?days(e.date,ymd(new Date(e.stamp))):null;
+    const dl=fmtD(e.date);T(X,y-12,dl,{b:true,sz:11.5});const tx=X+tw(waStr(dl),true,11.5)+6;if(e.time)T(tx,y-12,fmtT(e.time),{sz:9.5,col:MUT});
+    T(X+170,y-12,e.type||'',{b:true,sz:10.5});
+    if(lag!==null)T(PW-M,y-12,lag<=0?'Logged same day':'Logged '+lag+' day'+(lag===1?'':'s')+' later',{b:true,sz:8.5,col:lag<=0?GRN:MUT,right:true});
+    y-=20;
+    if(e.what)for(const ln of wrapT(e.what,false,10.5,EW)){need(14);T(X,y-11,ln,{sz:10.5});y-=14}
+    y-=3;
+    const kv=[['On equipment',e.eq],['Ran that day',eqDayText(e)],['Who',e.who],['Witnesses',e.wit],['Proof',e.ev],['Follow up',e.fu]].filter(r=>r[1]);
+    for(const [k,v] of kv){const ls=wrapT(v,false,10,EW-82);for(let i=0;i<ls.length;i++){need(13);if(i===0)T(X,y-10,k,{b:true,sz:8.5,col:MUT});T(X+82,y-10,ls[i],{sz:10});y-=13}}
+    const media=e.media||[];
+    if(media.length){y-=6;const cell=(EW-12)/2,maxH=210;let col=0,rowH=0;
+      for(const m of media){
+        const src=m.kind==='video'?m.poster:m.id;const jp=src?await jpegFor(src,1400):null;
+        let w=cell,h=40;if(jp){const k=Math.min(cell/jp.w,maxH/jp.h);w=jp.w*k;h=jp.h*k}
+        const lab=m.kind==='video'?'Video'+(m.dur?' ('+Math.floor(m.dur/60)+':'+String(m.dur%60).padStart(2,'0')+')':'')+' - shared separately':(jp?'':'Photo not on this phone');
+        const need_h=h+(lab?14:0)+8;
+        if(col===0){need(need_h);rowH=0}
+        const x=X+col*(cell+12);
+        if(jp){const n=imgs.length;imgs.push(jp);cur+='q '+w.toFixed(2)+' 0 0 '+h.toFixed(2)+' '+x.toFixed(2)+' '+(y-h).toFixed(2)+' cm /Im'+n+' Do Q\n';if(m.kind==='video'){R(x+w/2-14,y-h/2-10,28,20,'#000000');T(x+w/2-4,y-h/2-4,'>',{b:true,sz:12,col:'#FFFFFF'})}}
+        else R(x,y-h,w,h,CARD);
+        if(lab)T(x,y-h-11,lab,{sz:8.5,col:MUT});
+        rowH=Math.max(rowH,need_h);
+        col++;if(col===2){col=0;y-=rowH}
+      }
+      if(col===1)y-=rowH;
+    }
+    if(e.stamp){need(14);const s=new Date(e.stamp);T(X,y-10,'Written '+s.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' at '+s.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+(e.edited?' (edited later)':''),{sz:8.5,col:MUT});y-=14}
+    y-=4;flushBar();y-=14;
+  }
+  pages.push(cur);
+  // footers
+  const N=pages.length;
+  const out=pages.map((p,i)=>{cur='';L(M,44,PW-M,44,LN);T(M,30,'Made with Case File. "Written" times are stamped by the app when each entry was saved.',{sz:8,col:MUT});T(PW-M,30,'Page '+(i+1)+' of '+N,{sz:8,col:MUT,right:true});T(M,18,'Printed '+new Date().toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}),{sz:8,col:MUT});return p+cur});
+  // assemble
+  const parts=[];let len=0;const offs=[];
+  const add=x=>{const u=typeof x==='string'?Uint8Array.from(x,ch=>ch.charCodeAt(0)&255):x;parts.push(u);len+=u.length};
+  const nImg=imgs.length,first=5,pageStart=first+nImg,count=4+nImg+N*2;
+  const obj=(n,body)=>{offs[n]=len;add(n+' 0 obj\n');if(typeof body==='function')body();else add(body);add('\nendobj\n')};
+  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids ['+out.map((_,i)=>(pageStart+i*2+1)+' 0 R').join(' ')+'] /Count '+N+' >>');
+  obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  imgs.forEach((im,i)=>obj(first+i,()=>{add('<< /Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.bytes.length+' >>\nstream\n');add(im.bytes);add('\nendstream')}));
+  const xo=imgs.map((_,i)=>'/Im'+i+' '+(first+i)+' 0 R').join(' ');
+  out.forEach((p,i)=>{const cn=pageStart+i*2,pn=cn+1;
+    obj(cn,'<< /Length '+p.length+' >>\nstream\n'+p+'endstream');
+    obj(pn,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>'+(xo?' /XObject << '+xo+' >>':'')+' >> /Contents '+cn+' 0 R >>')});
+  const xref=len;let xr='xref\n0 '+(count+1)+'\n0000000000 65535 f \n';for(let n=1;n<=count;n++)xr+=String(offs[n]).padStart(10,'0')+' 00000 n \n';
+  add(xr+'trailer\n<< /Size '+(count+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+  return new Blob(parts,{type:'application/pdf'});
+}
+
 
 function status(t){$('#status').textContent=t||''}
 
@@ -396,7 +503,7 @@ function renderCase(){
   <button type="button" class="back ghost" data-act="back" style="padding-left:0">← All cases</button>
   <div class="hd"><div><h2>${esc(c.title||'Untitled case')}</h2>
     <div class="meta">${c.cat?`<span class="chip">${esc(c.cat)}</span>`:''}<span class="chip hot">${esc(c.status||'')}</span>${c.art?`<span class="chip done">Contract: ${esc(c.art)}</span>`:''}${c.stew?`<span class="chip done">Steward: ${esc(c.stew)}</span>`:''}</div></div>
-    <div class="btns"><button type="button" class="pri" data-act="log">+ Log entry</button><button type="button" data-act="edit">Edit details</button></div></div>
+    <div class="btns"><button type="button" class="pri" data-act="log">+ Log entry</button><button type="button" data-act="pdf">📄 Make PDF</button><button type="button" data-act="edit">Edit details</button></div></div>
   <div class="facts">
     <div><span>Entries</span><b>${es.length}</b></div>
     <div><span>Days since</span><b>${first?Math.max(0,days(first,today()))+' days':'–'}</b></div>
@@ -601,6 +708,14 @@ document.addEventListener('click',async ev=>{
   else if(a==='adddl'){const l=$('#dLabel').value.trim(),d=$('#dDate').value;if(!l||!d){status('Add a label and a date for the deadline.');setTimeout(()=>status(''),3000);return}
     const cc=JSON.parse(JSON.stringify(c));cc.deadlines=(cc.deadlines||[]).concat({id:uid(),label:l,date:d,done:false});$('#dLabel').value='';$('#dDate').value='';save(cc);toast('Deadline added ✓')}
   else if(t.dataset.rmdl){const cc=JSON.parse(JSON.stringify(c));cc.deadlines=cc.deadlines.filter(x=>x.id!==t.dataset.rmdl);save(cc)}
+  else if(a==='pdf'){if(t.dataset.busy)return;t.dataset.busy='1';const old=t.textContent;t.textContent='Making PDF…';
+    try{const blob=await buildPDF(c);const name='Case File - '+(c.title||'case').replace(/[^\w\- ]+/g,'').trim().slice(0,60)+'.pdf';
+      const file=(()=>{try{return new File([blob],name,{type:'application/pdf'})}catch(e){return null}})();
+      if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name})}catch(e){}}
+      else{const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},4000)}
+      toast('PDF ready ✓')}
+    catch(err){status('Couldn’t make the PDF. Try again, or use Copy for steward.')}
+    finally{t.textContent=old;delete t.dataset.busy}}
   else if(t.dataset.shm){const ent=(c.entries||[]).find(x=>x.id===t.dataset.shm);if(ent)shareMedia(ent.media||[])}
   else if(t.dataset.ed){const e=(c.entries||[]).find(x=>x.id===t.dataset.ed);if(e)entrySheet(c,e)}
   else if(t.dataset.rme){confirmSheet('This entry will be removed from the timeline for good.','Delete entry',()=>{const cc=JSON.parse(JSON.stringify(c));const gone=cc.entries.find(x=>x.id===t.dataset.rme);if(gone)dropMedia(gone.media);cc.entries=cc.entries.filter(x=>x.id!==t.dataset.rme);save(cc)})}
