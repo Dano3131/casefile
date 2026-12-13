@@ -67,7 +67,11 @@ details.more>summary small{font-weight:400;color:var(--mut)}
 .mt img{width:100%;height:100%;object-fit:cover;display:block}
 .mt .play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:28px;text-shadow:0 1px 6px #000;pointer-events:none}
 .mt .doc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;background:var(--card);color:var(--ink);text-align:center}.mt .doc b{font-size:15px;background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 6px}.mt .doc span{font-size:11px;line-height:1.2;overflow:hidden;max-height:3.6em;overflow-wrap:anywhere}
-.mailbox[hidden],#mailBtn[hidden]{display:none}
+.mailbox[hidden],#mailBtn[hidden],#recBtn[hidden]{display:none}
+#recBtn.on{background:var(--red);border-color:var(--red);color:#fff;border-style:solid}
+.mt .aud{background:#2a2d31;color:#fff}.mt .aud b{background:none;color:#fff;font-size:26px;padding:0}
+.hist{border:0;background:none;padding:0;min-height:0;color:var(--mut);font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;margin-top:4px}
+.hlist{display:grid;gap:10px}.hlist div{border-left:4px solid var(--line);padding:4px 10px}.hlist b{display:block}.hlist p{margin:4px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}.hlist s{color:var(--mut)}
 .mailbox{border:2px solid var(--y);border-radius:12px;padding:12px;display:grid;gap:10px;background:light-dark(#fffbe8,#24210f)}.mailbox .tip{font-size:14px;color:var(--mut);margin:0}
 .mailq{margin:8px 0 0;border-left:4px solid var(--line);padding:6px 10px;font-size:15px;background:var(--bg);border-radius:0 8px 8px 0}.mailq div{overflow-wrap:anywhere}.mailq p{margin:6px 0 0;white-space:pre-wrap}
 #vBody pre{max-width:min(720px,92vw);max-height:70dvh;overflow:auto;white-space:pre-wrap;background:#fff;color:#111;padding:14px;border-radius:8px;font-size:14px}
@@ -291,6 +295,16 @@ const CATS=['Pay & overtime','Holiday / PTO','Discipline','Injury / work comp','
 const STATS=['Open – gathering facts','Talked to steward','Grievance filed','Step 1','Step 2','Step 3 / arbitration','Settled','Closed'];
 const EQUIP=['Excavator','Bulldozer','Backhoe','Loader','Skid steer','Grader','Mini excavator','Dump truck','Pickup / service truck','Other'];
 const normEq=a=>(a||[]).map(x=>typeof x==='string'?{m:x,n:''}:{m:x.m||'',n:x.n||''}).filter(x=>x.m&&x.m!=='Not on equipment');
+const FLAB={date:'Date',time:'Time',type:'What kind',what:'What happened',who:'Who',wit:'Witnesses',ev:'Proof',fu:'Follow up',eq:'On equipment',eqDay:'Ran that day',mail:'Email details',media:'Attachments'};
+function diffEntry(a,b){const ch=[];
+  ['date','time','type','what','who','wit','ev','fu','eq'].forEach(f=>{const x=String(a[f]||''),y=String(b[f]||'');if(x!==y)ch.push({f,from:x,to:y})});
+  const ea=eqDayText(a),eb=eqDayText(b);if(ea!==eb)ch.push({f:'eqDay',from:ea,to:eb});
+  const ma=a.mail?[mailText(a),a.mail.body].filter(Boolean).join('\n'):'',mb=b.mail?[mailText(b),b.mail.body].filter(Boolean).join('\n'):'';if(ma!==mb)ch.push({f:'mail',from:ma,to:mb});
+  const na=(a.media||[]).map(m=>m.name||m.kind),nb=(b.media||[]).map(m=>m.name||m.kind),ia=new Set((a.media||[]).map(m=>m.id)),ib=new Set((b.media||[]).map(m=>m.id));
+  const added=(b.media||[]).filter(m=>!ia.has(m.id)).map(m=>m.name||m.kind),gone=(a.media||[]).filter(m=>!ib.has(m.id)).map(m=>m.name||m.kind);
+  if(added.length||gone.length)ch.push({f:'media',from:gone.length?'removed: '+gone.join(', '):'',to:added.length?'added: '+added.join(', '):''});
+  return ch}
+const fmtStamp=t=>{const d=new Date(t);return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' at '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
 const isMailT=t=>/email|letter|text/i.test(String(t||''));
 const mailText=e=>{const m=e.mail;if(!m)return '';return [m.from&&'From: '+m.from,m.to&&'To: '+m.to,m.sent&&'Sent: '+m.sent,m.subj&&'Subject: '+m.subj].filter(Boolean).join('\n')};
 const eqLabel=r=>r.n?`${r.m} #${r.n}`:r.m;
@@ -352,6 +366,8 @@ async function shrinkPhoto(file){try{
   const w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,(h/w>1.6?2800:1800)/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(src);
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));return b&&b.size<file.size?b:file}catch(e){return file}}
+function audioDur(f){return new Promise(res=>{try{const a=document.createElement('audio');const u=URL.createObjectURL(f);a.preload='metadata';a.onloadedmetadata=()=>{const d=a.duration;URL.revokeObjectURL(u);res(isFinite(d)?Math.round(d):0)};a.onerror=()=>{URL.revokeObjectURL(u);res(0)};a.src=u;setTimeout(()=>res(0),5000)}catch(e){res(0)}})}
+const mmss=s=>Math.floor((s||0)/60)+':'+pad((s||0)%60);
 async function videoPoster(file){try{
   const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';const src=URL.createObjectURL(file);v.src=src;
   await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=rej;setTimeout(rej,8000)});
@@ -363,13 +379,14 @@ async function videoPoster(file){try{
 const MAXV=250*1024*1024;
 const docExt=m=>((String(m.name||'').match(/\.([a-z0-9]{1,5})$/i)||[])[1]||(/pdf/.test(m.type)?'pdf':'file')).toUpperCase();
 function thumbHTML(m,editable){
-  const vid=m.kind==='video',doc=m.kind==='doc';const pic=doc?null:vid?m.poster:m.id;
-  return `<button type="button" class="mt" data-view="${esc(m.id)}" aria-label="Open ${doc?'document':vid?'video':'photo'}">${doc?`<span class="doc"><b>${esc(docExt(m))}</b><span>${esc(m.name||'')}</span></span>`:''}${pic?`<img alt="" data-thumb="${esc(pic)}">`:''}${vid?'<span class="play">▶</span>':''}${editable?`<span class="x" data-rmm="${esc(m.id)}" role="button" aria-label="Remove">✕</span>`:''}</button>`}
+  const vid=m.kind==='video',aud=m.kind==='audio',doc=m.kind==='doc';const pic=(doc||aud)?null:vid?m.poster:m.id;
+  return `<button type="button" class="mt" data-view="${esc(m.id)}" aria-label="Open ${doc?'document':aud?'voice memo':vid?'video':'photo'}">${doc?`<span class="doc"><b>${esc(docExt(m))}</b><span>${esc(m.name||'')}</span></span>`:''}${aud?`<span class="doc aud"><b>🎙</b><span>${m.dur?esc(mmss(m.dur)):'Voice memo'}</span></span>`:''}${pic?`<img alt="" data-thumb="${esc(pic)}">`:''}${vid?'<span class="play">▶</span>':''}${editable?`<span class="x" data-rmm="${esc(m.id)}" role="button" aria-label="Remove">✕</span>`:''}</button>`}
 function fillThumbs(root){(root||document).querySelectorAll('img[data-thumb]:not([src])').forEach(async im=>{const u=await murl(im.dataset.thumb);if(u)im.src=u;else{const t=im.closest('.mt');if(t&&!t.querySelector('.gone'))t.insertAdjacentHTML('beforeend','<span class="gone">Not on this phone</span>')}})}
 let vCur=null;
 async function openViewer(m){
   vCur=m;document.body.classList.add('viewer-open');const body=$('#vBody');body.innerHTML='<p style="color:#fff">Loading…</p>';$('#viewer').classList.add('open');
   const u=await murl(m.id);if(!u){body.innerHTML='<p style="color:#fff">This file isn’t on this phone.</p>';return}
+  if(m.kind==='audio'){body.innerHTML=`<div class="docv"><b style="font-size:40px">🎙</b><div>${esc(m.name||'Voice memo')}${m.dur?' · '+esc(mmss(m.dur)):''}</div><audio controls autoplay src="${u}" style="width:min(420px,86vw)"></audio></div>`;return}
   if(m.kind==='doc'){
     if(/^text\/|rfc822/.test(m.type)||/\.(eml|txt)$/i.test(m.name||'')){const b=await mblob(m.id);let t='';try{t=await b.text()}catch(e){}
       const pre=document.createElement('pre');pre.textContent=t.slice(0,200000);body.innerHTML='';body.appendChild(pre);return}
@@ -446,9 +463,9 @@ async function buildPDF(c){
     y-=3;
     const kv=[...(e.mail?[['Email from',e.mail.from],['Email to',e.mail.to],['Sent',e.mail.sent],['Subject',e.mail.subj],['Email text',e.mail.body]]:[]),['On equipment',e.eq],['Ran that day',eqDayText(e)],['Who',e.who],['Witnesses',e.wit],['Proof',e.ev],['Follow up',e.fu]].filter(r=>r[1]);
     for(const [k,v] of kv){const ls=wrapT(v,false,10,EW-82);for(let i=0;i<ls.length;i++){need(13);if(i===0)T(X,y-10,k,{b:true,sz:8.5,col:MUT});T(X+82,y-10,ls[i],{sz:10});y-=13}}
-    const docs=(e.media||[]).filter(m=>m.kind==='doc');
-    if(docs.length){const ls=wrapT(docs.map(d=>d.name||'document').join(', ')+' (shared separately)',false,10,EW-82);for(let i=0;i<ls.length;i++){need(13);if(i===0)T(X,y-10,'Files',{b:true,sz:8.5,col:MUT});T(X+82,y-10,ls[i],{sz:10});y-=13}}
-    const media=(e.media||[]).filter(m=>m.kind!=='doc');
+    const docs=(e.media||[]).filter(m=>m.kind==='doc'||m.kind==='audio');
+    if(docs.length){const ls=wrapT(docs.map(d=>d.kind==='audio'?'Voice memo'+(d.dur?' ('+mmss(d.dur)+')':''):(d.name||'document')).join(', ')+' (shared separately)',false,10,EW-82);for(let i=0;i<ls.length;i++){need(13);if(i===0)T(X,y-10,'Files',{b:true,sz:8.5,col:MUT});T(X+82,y-10,ls[i],{sz:10});y-=13}}
+    const media=(e.media||[]).filter(m=>m.kind==='photo'||m.kind==='video');
     if(media.length){y-=6;const cell=(EW-12)/2,maxH=210;let col=0,rowH=0;
       for(const m of media){
         const src=m.kind==='video'?m.poster:m.id;const jp=src?await jpegFor(src,1400):null;
@@ -468,9 +485,13 @@ async function buildPDF(c){
       }
       if(col===1)y-=rowH;
     }
-    if(e.stamp){need(14);const s=new Date(e.stamp);T(X,y-10,'Written '+s.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' at '+s.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+(e.edited?' (edited later)':''),{sz:8.5,col:MUT});y-=14}
+    if(e.stamp){need(14);T(X,y-10,'Written '+fmtStamp(e.stamp),{sz:8.5,col:MUT});y-=12}
+    for(const h of (e.history||[])){const txt='Edited '+fmtStamp(h.at)+': changed '+h.changes.map(ch=>FLAB[ch.f]||ch.f).join(', ');for(const ln of wrapT(txt,false,8.5,EW)){need(12);T(X,y-10,ln,{sz:8.5,col:MUT});y-=11}
+      for(const ch of h.changes.filter(x=>x.f==='what'&&x.from)){for(const ln of wrapT('Before: '+ch.from,false,8.5,EW-10)){need(12);T(X+10,y-10,ln,{sz:8.5,col:MUT});y-=11}}}
+    y-=2;
     y-=4;flushBar();y-=14;
   }
+  if((c.deleted||[]).length){need(30);const ls=wrapT((c.deleted.length===1?'1 entry was':c.deleted.length+' entries were')+' deleted from this case (dates kept in the app): '+c.deleted.map(d=>fmtD(d.date)+' '+(d.type||'')).join('; '),false,9,CW);for(const ln of ls){need(12);T(M,y-10,ln,{sz:9,col:MUT});y-=12}}
   pages.push(cur);
   // footers
   const N=pages.length;
@@ -574,9 +595,10 @@ function renderCase(){
   </section>`}
   <section class="sec"><h3>Timeline</h3>
     <div class="tlbar"><input type="search" id="q" placeholder="Search this case" aria-label="Search entries"><button type="button" data-act="order">${newestFirst?'Newest first':'Oldest first'}</button><button type="button" class="pri" data-act="stew">Text to steward</button><button type="button" data-act="copy">Copy for steward</button>${canShare?'<button type="button" data-act="share">Send…</button>':'<button type="button" data-act="dl">Download .txt</button>'}</div>
-    ${shown.length?`<ol class="tl">${shown.map(e=>{const lag=e.stamp?days(e.date,ymd(new Date(e.stamp))):null;return`<li class="it"><div class="when"><b>${esc(fmtD(e.date).replace(/, \d{4}$/,''))}</b><small>${esc(pd(e.date)?.getFullYear()||'')} ${esc(fmtT(e.time))}</small></div><div class="body"><div class="ty"><strong>${esc(e.type)}</strong>${lag!==null?`<span class="lag ${lag>0?'slow':''}">${lag<=0?'Logged same day':`Logged ${lag} day${lag===1?'':'s'} later`}</span>`:''}</div>${e.what?`<p>${esc(e.what)}</p>`:''}${e.mail?`<div class="mailq">${['from','to','sent','subj'].filter(k=>e.mail[k]).map(k=>`<div><b>${({from:'From',to:'To',sent:'Sent',subj:'Subject'})[k]}:</b> ${esc(e.mail[k])}</div>`).join('')}${e.mail.body?`<p>${esc(e.mail.body)}</p>`:''}</div>`:''}<dl>${e.eq?`<dt>On when it happened</dt><dd>${esc(e.eq)}</dd>`:''}${eqDayText(e)?`<dt>Ran that day</dt><dd>${esc(eqDayText(e))}</dd>`:''}${e.who?`<dt>Who</dt><dd>${esc(e.who)}</dd>`:''}${e.wit?`<dt>Witnesses</dt><dd>${esc(e.wit)}</dd>`:''}${e.ev?`<dt>Proof</dt><dd>${esc(e.ev)}</dd>`:''}${e.fu?`<dt>Follow up</dt><dd>${esc(e.fu)}</dd>`:''}</dl>${(e.media||[]).length?`<div class="mgrid" data-ment="${esc(e.id)}">${e.media.map(m=>thumbHTML(m,false)).join('')}</div>`:''}<div class="act">${(e.media||[]).length?`<button type="button" class="ghost" data-shm="${esc(e.id)}">Share ${e.media.length===1?'it':'all '+e.media.length}</button>`:''}<button type="button" class="ghost" data-ed="${esc(e.id)}">Edit</button><button type="button" class="ghost" data-rme="${esc(e.id)}">Delete</button></div></div></li>`}).join('')}</ol>`
+    ${shown.length?`<ol class="tl">${shown.map(e=>{const lag=e.stamp?days(e.date,ymd(new Date(e.stamp))):null;return`<li class="it"><div class="when"><b>${esc(fmtD(e.date).replace(/, \d{4}$/,''))}</b><small>${esc(pd(e.date)?.getFullYear()||'')} ${esc(fmtT(e.time))}</small></div><div class="body"><div class="ty"><strong>${esc(e.type)}</strong>${lag!==null?`<span class="lag ${lag>0?'slow':''}">${lag<=0?'Logged same day':`Logged ${lag} day${lag===1?'':'s'} later`}</span>`:''}</div>${(e.history||[]).length?`<button type="button" class="hist" data-hist="${esc(e.id)}">Edited ${e.history.length===1?'once':e.history.length+' times'} · see history</button>`:''}${e.what?`<p>${esc(e.what)}</p>`:''}${e.mail?`<div class="mailq">${['from','to','sent','subj'].filter(k=>e.mail[k]).map(k=>`<div><b>${({from:'From',to:'To',sent:'Sent',subj:'Subject'})[k]}:</b> ${esc(e.mail[k])}</div>`).join('')}${e.mail.body?`<p>${esc(e.mail.body)}</p>`:''}</div>`:''}<dl>${e.eq?`<dt>On when it happened</dt><dd>${esc(e.eq)}</dd>`:''}${eqDayText(e)?`<dt>Ran that day</dt><dd>${esc(eqDayText(e))}</dd>`:''}${e.who?`<dt>Who</dt><dd>${esc(e.who)}</dd>`:''}${e.wit?`<dt>Witnesses</dt><dd>${esc(e.wit)}</dd>`:''}${e.ev?`<dt>Proof</dt><dd>${esc(e.ev)}</dd>`:''}${e.fu?`<dt>Follow up</dt><dd>${esc(e.fu)}</dd>`:''}</dl>${(e.media||[]).length?`<div class="mgrid" data-ment="${esc(e.id)}">${e.media.map(m=>thumbHTML(m,false)).join('')}</div>`:''}<div class="act">${(e.media||[]).length?`<button type="button" class="ghost" data-shm="${esc(e.id)}">Share ${e.media.length===1?'it':'all '+e.media.length}</button>`:''}<button type="button" class="ghost" data-ed="${esc(e.id)}">Edit</button><button type="button" class="ghost" data-rme="${esc(e.id)}">Delete</button></div></div></li>`}).join('')}</ol>`
     :`<div class="empty">${keepQ?'Nothing matches that search.':'No entries yet. Log the first thing that happened: who, what was said, when, and who saw it.'}</div>`}
   </section>
+  ${(c.deleted||[]).length?`<p style="margin:18px 0 0"><button type="button" class="hist" data-act="dellog">${c.deleted.length} deleted entr${c.deleted.length===1?'y':'ies'} · see list</button></p>`:''}
   <div style="margin-top:30px;border-top:1px solid var(--line);padding-top:14px"><button type="button" class="ghost" style="color:var(--red)" data-act="delcase">Delete this case</button></div>`;
   if($('#dLabel')){$('#dLabel').value=keepL;$('#dDate').value=keepD}$('#q').value=keepQ;
   fillThumbs(m);
@@ -604,7 +626,8 @@ function exportText(c){
     if(e.ev)L.push('Proof: '+e.ev);
     if(e.fu)L.push('Follow up: '+e.fu);
     if(e.mail){const mt=mailText(e);if(mt)L.push('Email/letter details:\n'+mt);if(e.mail.body)L.push('Email text:\n'+e.mail.body)}
-    if((e.media||[]).length){const p=e.media.filter(m=>m.kind==='photo').length,v=e.media.filter(m=>m.kind==='video').length,dn=e.media.filter(m=>m.kind==='doc').length;L.push('Attached: '+[p?p+' photo'+(p>1?'s':''):'',v?v+' video'+(v>1?'s':''):'',dn?dn+' file'+(dn>1?'s':''):''].filter(Boolean).join(', ')+' (kept in the Case File app)')}
+    if((e.media||[]).length){const p=e.media.filter(m=>m.kind==='photo').length,v=e.media.filter(m=>m.kind==='video').length,dn=e.media.filter(m=>m.kind==='doc').length,au=e.media.filter(m=>m.kind==='audio').length;L.push('Attached: '+[p?p+' photo'+(p>1?'s':''):'',v?v+' video'+(v>1?'s':''):'',au?au+' voice memo'+(au>1?'s':''):'',dn?dn+' file'+(dn>1?'s':''):''].filter(Boolean).join(', ')+' (kept in the Case File app)')}
+    (e.history||[]).forEach(h=>{L.push('(Edited '+fmtStamp(h.at)+': changed '+h.changes.map(ch=>FLAB[ch.f]||ch.f).join(', ')+')');h.changes.filter(x=>x.f==='what'&&x.from).forEach(ch=>L.push('  Before: '+ch.from))});
     if(e.stamp){const s=new Date(e.stamp);L.push(`(Written ${s.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})} ${s.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})})`)}
   });
   return L.join('\n');
@@ -654,7 +677,8 @@ function entrySheet(c,e){
   <label>What happened / what was said <small>exact words in quotes</small><textarea id="eWhat">${esc(e.what||'')}</textarea></label>
   <p style="margin:-6px 0 0;font-size:14px;color:var(--mut)">Tip: tap the mic on your keyboard to talk instead of type.</p>
   <div><b style="display:block;margin-bottom:6px">Photos &amp; video</b>
-    <div class="mpick"><label class="mbtn">📷 Add photos, video or files<input type="file" id="mIn" accept="image/*,video/*,application/pdf,.pdf,.eml,.txt,.msg,message/rfc822,text/plain" multiple aria-label="Add photos, video or files"></label><span class="mmsg" id="mMsg"></span></div>
+    <div class="mpick"><label class="mbtn">📷 Add photos, video or files<input type="file" id="mIn" accept="image/*,video/*,audio/*,.m4a,.mp3,.wav,application/pdf,.pdf,.eml,.txt,.msg,message/rfc822,text/plain" multiple aria-label="Add photos, video or files"></label><button type="button" class="mbtn" id="recBtn" hidden>🎙 Record voice memo</button><span class="mmsg" id="mMsg"></span></div>
+    <p id="recNote" hidden style="margin:6px 0 0;font-size:13px;color:var(--mut)">Only record conversations you’re part of. Recording laws vary by state.</p>
     <div class="mgrid" id="mGrid"></div></div>
   <label>Who was involved<input type="text" id="eWho" value="${esc(e.who||'')}" placeholder="Names and roles"></label>
   <div class="nchips" data-for="eWho"></div>
@@ -705,14 +729,17 @@ function entrySheet(c,e){
     const msg=$('#mMsg');busy++;
     for(const f of files){
       const isV=/^video\//.test(f.type)||/\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name),isP=/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|gif|webp)$/i.test(f.name);
-      const isD=!isV&&!isP&&(/pdf|rfc822|text\/plain|outlook/.test(f.type)||/\.(pdf|eml|txt|msg)$/i.test(f.name));
-      if(!isV&&!isP&&!isD){msg.textContent=f.name+' isn’t a photo, video, PDF or email file.';continue}
+      const isA=!isV&&!isP&&(/^audio\//.test(f.type)||/\.(m4a|mp3|wav|aac|caf|ogg|opus)$/i.test(f.name));
+      const isD=!isV&&!isP&&!isA&&(/pdf|rfc822|text\/plain|outlook/.test(f.type)||/\.(pdf|eml|txt|msg)$/i.test(f.name));
+      if(isA&&f.size>150*1024*1024){msg.textContent='That recording is too big (over 150 MB).';continue}
+      if(!isV&&!isP&&!isD&&!isA){msg.textContent=f.name+' isn’t a photo, video, PDF or email file.';continue}
       if(isD&&f.size>50*1024*1024){msg.textContent='That file is too big (over 50 MB).';continue}
       if(isV&&f.size>MAXV){msg.textContent='That video is too big (over 250 MB). Trim it in Photos first.';continue}
-      msg.textContent='Adding '+(isV?'video':isD?'file':'photo')+'…';
+      msg.textContent='Adding '+(isV?'video':isA?'recording':isD?'file':'photo')+'…';
       try{
         const id='m'+uid();let rec;
-        if(isD){await mput(id,f);rec={id,kind:'doc',type:f.type||(/\.pdf$/i.test(f.name)?'application/pdf':/\.eml$/i.test(f.name)?'message/rfc822':'application/octet-stream'),name:f.name||'document',size:f.size}}
+        if(isA){await mput(id,f);rec={id,kind:'audio',type:f.type||'audio/mp4',name:f.name||'recording.m4a',size:f.size,dur:await audioDur(f)}}
+        else if(isD){await mput(id,f);rec={id,kind:'doc',type:f.type||(/\.pdf$/i.test(f.name)?'application/pdf':/\.eml$/i.test(f.name)?'message/rfc822':'application/octet-stream'),name:f.name||'document',size:f.size}}
         else if(isV){const p=await videoPoster(f);let pid=null;if(p&&p.b){pid='p'+uid();await mput(pid,p.b)}await mput(id,f);rec={id,kind:'video',type:f.type||'video/mp4',name:f.name||'video.mov',size:f.size,poster:pid,dur:p&&p.dur?Math.round(p.dur):0}}
         else{const b=await shrinkPhoto(f);await mput(id,b);rec={id,kind:'photo',type:b.type||'image/jpeg',name:(f.name||'photo').replace(/\.(heic|heif|png)$/i,'.jpg'),size:b.size}}
         rec.added=Date.now();media.push(rec);fresh.push(rec);drawM();msg.textContent='';
@@ -720,17 +747,39 @@ function entrySheet(c,e){
     }
     busy--;
   };
+  let recr=null,rstream=null,rtimer=null,rt0=0,recBusy=false;
+  const rb=$('#recBtn');
+  if(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){rb.hidden=false;$('#recNote').hidden=false}
+  const stopRec=()=>{if(recr&&recr.state!=='inactive')try{recr.stop()}catch(e){}};
+  const prevClean=sheetCleanup;sheetCleanup=()=>{clearInterval(rtimer);if(recr){recr.onstop=null;stopRec()}if(rstream)rstream.getTracks().forEach(t=>t.stop());prevClean&&prevClean()};
+  rb.onclick=async()=>{
+    if(recr&&recr.state==='recording'){stopRec();return}
+    const msg=$('#mMsg');
+    try{rstream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(err){msg.textContent='The microphone is blocked. Allow it for this app in your phone’s Settings, or record in Voice Memos and attach the file.';return}
+    const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(x=>{try{return MediaRecorder.isTypeSupported(x)}catch(e){return false}})||'';
+    try{recr=new MediaRecorder(rstream,mt?{mimeType:mt}:undefined)}catch(err){msg.textContent='This phone can’t record here. Use Voice Memos and attach the file.';rstream.getTracks().forEach(t=>t.stop());return}
+    const chunks=[];recr.ondataavailable=e2=>{if(e2.data&&e2.data.size)chunks.push(e2.data)};
+    recr.onstop=async()=>{clearInterval(rtimer);rstream.getTracks().forEach(t=>t.stop());rb.classList.remove('on');rb.textContent='🎙 Record voice memo';
+      const dur=Math.round((Date.now()-rt0)/1000);const type=(recr.mimeType||mt||'audio/mp4').split(';')[0];const blob=new Blob(chunks,{type});recr=null;
+      if(!blob.size){msg.textContent='Nothing was recorded.';recBusy=false;return}
+      try{const id='m'+uid();await mput(id,blob);const d=new Date();const recd={id,kind:'audio',type,name:'Voice memo '+ymd(d)+' '+pad(d.getHours())+pad(d.getMinutes())+(type.includes('webm')?'.webm':'.m4a'),size:blob.size,dur,added:Date.now()};media.push(recd);fresh.push(recd);drawM();msg.textContent='Voice memo saved to this entry.'}
+      catch(err){msg.textContent='Couldn’t save the recording. Your phone may be low on space.'}
+      recBusy=false};
+    recr.start(1000);recBusy=true;rt0=Date.now();rb.classList.add('on');
+    const tick=()=>{const s2=Math.round((Date.now()-rt0)/1000);rb.textContent='■ Stop  '+Math.floor(s2/60)+':'+pad(s2%60);if(s2>=1800)stopRec()};tick();rtimer=setInterval(tick,500);msg.textContent='';
+  };
   $('#mGrid').onclick=ev=>{const x=ev.target.closest('[data-rmm]');if(x){ev.stopPropagation();const id=x.dataset.rmm,m=media.find(y=>y.id===id);media=media.filter(y=>y.id!==id);
       const fi=fresh.findIndex(y=>y.id===id);if(fi>=0){dropMedia(fresh.splice(fi,1))}else if(m)removed.push(m);drawM();return}
     const t=ev.target.closest('[data-view]');if(t){const m=media.find(y=>y.id===t.dataset.view);if(m)openViewer(m)}};
   $('#eForm').onsubmit=ev=>{ev.preventDefault();
     if(busy){toast('Still adding a file…');return}
+    if(recBusy){toast('Stop the recording first');return}
     if(!$('#eWhat').value.trim()&&!(isMailT($('#eType').value)&&$('#mBody').value.trim())){$('#eWhat').focus();toast('Write what happened first');return}
     const cc=JSON.parse(JSON.stringify(cases.find(x=>x.id===c.id)||c));cc.entries=cc.entries||[];
     const mailV=isMailT($('#eType').value)?{from:$('#mFrom').value.trim(),to:$('#mTo').value.trim(),sent:$('#mSent').value.trim(),subj:$('#mSubj').value.trim(),body:$('#mBody').value.trim()}:null;
     const v={mail:mailV&&Object.values(mailV).some(Boolean)?mailV:null,date:$('#eDate').value,time:$('#eTime').value,type:$('#eType').value,eq:$('#eEq').value,eqDay:readRows(),what:$('#eWhat').value.trim(),who:$('#eWho').value.trim(),wit:$('#eWit').value.trim(),ev:$('#eEv').value.trim(),fu:$('#eFu').value.trim(),media};
     if(n)cc.entries.push(Object.assign({id:uid(),stamp:Date.now()},v));
-    else{const i=cc.entries.findIndex(x=>x.id===e.id);if(i>=0)cc.entries[i]=Object.assign({},cc.entries[i],v,{edited:Date.now()})}
+    else{const i=cc.entries.findIndex(x=>x.id===e.id);if(i>=0){const old=cc.entries[i],nu=Object.assign({},old,v),ch=diffEntry(old,nu);if(ch.length){nu.edited=Date.now();nu.history=[...(old.history||[]),{at:nu.edited,changes:ch}]}cc.entries[i]=nu}}
     learnNames(v.who);learnNames(v.wit);learnEq(v.eqDay);savePrefs();
     sheetCleanup=null;dropMedia(removed);
     closeSheet();save(cc);toast(n?'Entry saved ✓':'Changes saved ✓');
@@ -796,9 +845,15 @@ document.addEventListener('click',async ev=>{
       toast('PDF ready ✓')}
     catch(err){status('Couldn’t make the PDF. Try again, or use Copy for steward.')}
     finally{t.textContent=old;delete t.dataset.busy}}
+  else if(t.dataset.hist){const en=(c.entries||[]).find(x=>x.id===t.dataset.hist);if(!en)return;
+    openSheet(`<h3 id="sheetTitle">Edit history</h3><p class="sfor"><span>entry:</span> ${esc(fmtD(en.date))} · ${esc(en.type||'')}</p><div class="hlist">
+      <div><b>First written ${esc(en.stamp?fmtStamp(en.stamp):'(time not recorded)')}</b></div>
+      ${en.history.map((h,i)=>`<div><b>Edit ${i+1} · ${esc(fmtStamp(h.at))}</b>${h.changes.map(ch=>`<p><b style="display:inline">${esc(FLAB[ch.f]||ch.f)}:</b> ${ch.f==='media'?esc([ch.from,ch.to].filter(Boolean).join('; ')):`<s>${esc(ch.from||'(blank)')}</s> → ${esc(ch.to||'(blank)')}`}</p>`).join('')}</div>`).join('')}
+    </div><div class="foot"><button type="button" data-act="close">Close</button></div>`)}
+  else if(a==='dellog'){openSheet(`<h3 id="sheetTitle">Deleted entries</h3><div class="hlist">${(c.deleted||[]).map(d=>`<div><b>Deleted ${esc(fmtStamp(d.at))}</b><p>${esc(fmtD(d.date))} · ${esc(d.type||'')}${d.what?' — '+esc(d.what):''}</p></div>`).join('')}</div><div class="foot"><button type="button" data-act="close">Close</button></div>`)}
   else if(t.dataset.shm){const ent=(c.entries||[]).find(x=>x.id===t.dataset.shm);if(ent)shareMedia(ent.media||[])}
   else if(t.dataset.ed){const e=(c.entries||[]).find(x=>x.id===t.dataset.ed);if(e)entrySheet(c,e)}
-  else if(t.dataset.rme){confirmSheet('This entry will be removed from the timeline for good.','Delete entry',()=>{const cc=JSON.parse(JSON.stringify(c));const gone=cc.entries.find(x=>x.id===t.dataset.rme);if(gone)dropMedia(gone.media);cc.entries=cc.entries.filter(x=>x.id!==t.dataset.rme);save(cc)})}
+  else if(t.dataset.rme){confirmSheet('This entry will be removed from the timeline. The app keeps a short note that it was deleted, so your record stays honest.','Delete entry',()=>{const cc=JSON.parse(JSON.stringify(c));const gone=cc.entries.find(x=>x.id===t.dataset.rme);if(gone){dropMedia(gone.media);cc.deleted=[...(cc.deleted||[]),{at:Date.now(),date:gone.date,type:gone.type,what:String(gone.what||(gone.mail&&gone.mail.subj)||'').slice(0,200),stamp:gone.stamp||0}]}cc.entries=cc.entries.filter(x=>x.id!==t.dataset.rme);save(cc)})}
   else if(a==='delcase'){confirmSheet(`“${c.title||'Untitled case'}” and all its entries will be deleted for good.`,'Delete case',()=>removeCase(c.id))}
   else if(a==='copy'){try{await navigator.clipboard.writeText(exportText(c));t.textContent='Copied ✓';setTimeout(()=>{t.textContent='Copy for steward'},2000)}catch(e){status('Copy was blocked. Try Download instead.')}}
   else if(a==='share'){try{await navigator.share({title:c.title||'Case timeline',text:exportText(c)})}catch(e){}}
