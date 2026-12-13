@@ -91,7 +91,7 @@ details.more>summary small{font-weight:400;color:var(--mut)}
 <header class="top band">
   <div class="in">
     <div>
-      <h1>Case File</h1>
+      <h1><button type="button" data-act="home" aria-label="Case File, go to your cases">Case File</button></h1>
       <p>Log what happened the day it happened. Hand your steward a clean, dated timeline.</p>
     </div>
     <button class="pri" id="quickLog" type="button">+ Log what happened</button>
@@ -137,6 +137,7 @@ details.more>summary small{font-weight:400;color:var(--mut)}
 @media(min-width:900px){.wrap{grid-template-columns:minmax(0,330px) minmax(0,1fr)}}
 .side h2{font-size:26px}
 .sidehd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.sidehd .btns{flex-wrap:nowrap}
 .cases{display:grid;gap:10px}
 .cc{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;font-weight:400}
 .cc[aria-current=true]{border-color:var(--ink);box-shadow:inset 5px 0 0 var(--y)}
@@ -152,7 +153,7 @@ details.more>summary small{font-weight:400;color:var(--mut)}
 </style>
 <div class="wrap band" style="padding-top:24px">
 <aside class="side">
-  <div class="sidehd"><h2>Your cases</h2><div class="btns"><button type="button" id="prefsBtn" aria-label="My settings">⚙ Settings</button><button type="button" id="newCase" class="dk">New case</button></div></div>
+  <div class="sidehd"><h2>Your cases</h2><div class="btns"><button type="button" id="prefsBtn" aria-label="My settings" title="Settings" style="min-width:50px;padding:0 12px;font-size:20px">⚙</button><button type="button" id="newCase" class="dk">New case</button></div></div>
   <div class="cases" id="cases"><p style="color:var(--mut)">Loading your cases…</p></div>
   <details style="margin-top:22px" id="tips">
     <summary style="font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center">What makes an entry hold up</summary>
@@ -241,8 +242,26 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 #partial{font-size:14px;color:var(--mut);font-style:italic}
 .eqf{border:0;padding:0;margin:0;display:grid;gap:8px}.eqf legend{font-weight:600;font-size:15px;padding:0;margin-bottom:6px}.eqf legend small{font-weight:400;color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.eqc{min-height:48px;padding:8px 14px;border-radius:99px;font-size:17px;font-weight:500}.eqrows{display:grid;gap:6px}.eqr{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:6px;align-items:center;background:light-dark(#fff8d6,#2a2610);border-left:4px solid var(--y);border-radius:8px;padding:6px}.eqr .em{font-weight:600}
-.foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;position:sticky;bottom:-24px;background:var(--bg);padding:12px 0 16px;margin-bottom:-16px;border-top:1px solid var(--line);z-index:2}
+.foot button{flex:1 1 0;max-width:260px}
+.sx{position:sticky;top:-20px;float:right;margin:-8px -6px 0 0;width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;font-size:20px;z-index:3;background:var(--bg)}
+.sfor{margin:-8px 0 14px;font-size:16px;font-weight:600}.sfor span{color:var(--mut);font-weight:400}
+/* case top bar, floating log button, compact header */
+.cbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;background:var(--bg);margin:0 calc(-1*max(5vw,16px)) 12px;padding:8px max(5vw,16px);border-bottom:1.5px solid var(--line)}
+.cback{flex:none;min-height:48px;padding:6px 14px 6px 10px;font-size:18px;font-weight:700;border-radius:99px}
+.ctitle{flex:1;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+@media(min-width:900px){.cback{display:none}}
+.fab{position:fixed;right:16px;bottom:18px;z-index:15;display:none;min-height:62px;padding:0 26px;border-radius:99px;font-size:20px;box-shadow:0 6px 18px rgb(0 0 0 / .28)}
+body.in-case .fab{display:block}
+body.sheet-open .fab,body.viewer-open .fab{display:none}
+body.in-case .main{padding-bottom:96px}
+body.in-case #toast{bottom:96px}
+body.in-case .top{padding-block:10px}
+body.in-case .top h1{font-size:24px}
+body.in-case .top p,body.in-case .top .note,body.in-case #quickLog,body.in-case .tut{display:none}
+.top h1 button{all:unset;cursor:pointer}
 </style>
+<button type="button" id="fab" class="fab pri" data-act="log" aria-label="Log what happened">+ Log</button>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="viewer" role="dialog" aria-modal="true" aria-label="Photo or video"><div id="vBody"></div><div class="vb"><button type="button" id="vShare" class="pri">Save / Share</button><button type="button" id="vClose">Close</button></div></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="panel" id="panel"></div></div>
@@ -287,6 +306,27 @@ function learnEq(rows){normEq(rows).filter(r=>r.n).reverse().forEach(r=>{P.myEq=
 let toastT=null;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
 let showDl=false;
+/* ---------- getting around: case <-> list, phone back button, resume ---------- */
+const LKEY='casefile.last';let listY=0;
+const navState=()=>current?{v:'case',id:current}:{v:'list'};
+function openCase(id){
+  if(!cases.some(c=>c.id===id))return;
+  if(current===id){render();return}
+  const fromList=!current;if(fromList)listY=window.scrollY;
+  current=id;query='';showDl=false;
+  try{localStorage.setItem(LKEY,id)}catch(e){}
+  try{fromList?history.pushState({v:'case',id},''):history.replaceState({v:'case',id},'')}catch(e){}
+  render();window.scrollTo(0,0);
+}
+function showList(){current=null;try{localStorage.removeItem(LKEY)}catch(e){}render();window.scrollTo(0,listY||0)}
+function goList(){if(history.state&&history.state.v==='case'){history.back();return}showList()}
+window.addEventListener('popstate',ev=>{
+  if($('#viewer').classList.contains('open')){closeViewer();try{history.pushState(navState(),'')}catch(e){}return}
+  if($('#sheet').classList.contains('open')){pendingLog=false;closeSheet();try{history.pushState(navState(),'')}catch(e){}return}
+  const st=ev.state;
+  if(st&&st.v==='case'&&cases.some(c=>c.id===st.id)){current=st.id;try{localStorage.setItem(LKEY,st.id)}catch(e){}render();window.scrollTo(0,0)}
+  else showList();
+});
 /* ---------- photos & video storage (IndexedDB on this phone) ---------- */
 let idbP=null;
 function idb(){if(idbP)return idbP;idbP=new Promise((res,rej)=>{try{const r=indexedDB.open('casefile-media',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});idbP.catch(()=>{idbP=null});return idbP}
@@ -318,11 +358,11 @@ function thumbHTML(m,editable){
 function fillThumbs(root){(root||document).querySelectorAll('img[data-thumb]:not([src])').forEach(async im=>{const u=await murl(im.dataset.thumb);if(u)im.src=u;else{const t=im.closest('.mt');if(t&&!t.querySelector('.gone'))t.insertAdjacentHTML('beforeend','<span class="gone">Not on this phone</span>')}})}
 let vCur=null;
 async function openViewer(m){
-  vCur=m;const body=$('#vBody');body.innerHTML='<p style="color:#fff">Loading…</p>';$('#viewer').classList.add('open');
+  vCur=m;document.body.classList.add('viewer-open');const body=$('#vBody');body.innerHTML='<p style="color:#fff">Loading…</p>';$('#viewer').classList.add('open');
   const u=await murl(m.id);if(!u){body.innerHTML='<p style="color:#fff">This file isn’t on this phone.</p>';return}
   body.innerHTML=m.kind==='video'?`<video controls playsinline autoplay src="${u}"></video>`:`<img alt="" src="${u}">`;
 }
-function closeViewer(){const v=$('#vBody video');if(v)try{v.pause()}catch(e){}$('#vBody').innerHTML='';$('#viewer').classList.remove('open');vCur=null}
+function closeViewer(){const v=$('#vBody video');if(v)try{v.pause()}catch(e){}$('#vBody').innerHTML='';$('#viewer').classList.remove('open');document.body.classList.remove('viewer-open');vCur=null}
 async function shareMedia(list){
   const files=[];for(const m of list){const b=await mblob(m.id);if(b)files.push(new File([b],m.name||((m.kind==='video'?'video':'photo')+'.'+((b.type.split('/')[1]||'bin').replace('jpeg','jpg').replace('quicktime','mov'))),{type:b.type}))}
   if(!files.length){toast('Nothing to share');return}
@@ -446,7 +486,7 @@ function save(c){
   const i=cases.findIndex(x=>x.id===c.id); if(i<0)cases.push(c); else cases[i]=c;
   saveAll();render();
 }
-function removeCase(id){const gc=cases.find(c=>c.id===id);if(gc)(gc.entries||[]).forEach(x=>dropMedia(x.media));cases=cases.filter(c=>c.id!==id);if(current===id)current=null;saveAll();render()}
+function removeCase(id){const gc=cases.find(c=>c.id===id);if(gc)(gc.entries||[]).forEach(x=>dropMedia(x.media));cases=cases.filter(c=>c.id!==id);if(current===id){current=null;try{localStorage.removeItem(LKEY);history.replaceState({v:'list'},'')}catch(e){}}saveAll();render();window.scrollTo(0,0)}
 function bkInfo(){
   let t=null;try{t=Number(localStorage.getItem(BKEY))||null}catch(e){}
   const el=$('#bkInfo');if(!el)return;
@@ -500,7 +540,7 @@ function renderCase(){
   let shown=es.filter(e=>!keepQ||[e.type,e.eq,eqDayText(e),e.who,e.what,e.wit,e.ev,e.fu].join(' ').toLowerCase().includes(keepQ.toLowerCase()));
   if(newestFirst)shown.reverse();
   m.innerHTML=`
-  <button type="button" class="back ghost" data-act="back" style="padding-left:0">← All cases</button>
+  <div class="cbar"><button type="button" class="cback" data-act="back">‹ All cases</button><span class="ctitle">${esc(c.title||'Untitled case')}</span></div>
   <div class="hd"><div><h2>${esc(c.title||'Untitled case')}</h2>
     <div class="meta">${c.cat?`<span class="chip">${esc(c.cat)}</span>`:''}<span class="chip hot">${esc(c.status||'')}</span>${c.art?`<span class="chip done">Contract: ${esc(c.art)}</span>`:''}${c.stew?`<span class="chip done">Steward: ${esc(c.stew)}</span>`:''}</div></div>
     <div class="btns"><button type="button" class="pri" data-act="log">+ Log entry</button><button type="button" data-act="pdf">📄 Make PDF</button><button type="button" data-act="edit">Edit details</button></div></div>
@@ -551,9 +591,9 @@ function exportText(c){
 }
 
 /* ---------- sheets ---------- */
-function openSheet(html){$('#panel').innerHTML=html;$('#sheet').classList.add('open');setTimeout(()=>$('#panel').querySelector('input,textarea,select')?.focus(),30)}
+function openSheet(html){$('#panel').innerHTML='<button type="button" class="sx ghost" data-act="close" aria-label="Close">✕</button>'+html;$('#sheet').classList.add('open');document.body.classList.add('sheet-open');$('#panel').scrollTop=0;setTimeout(()=>$('#panel').querySelector('input,textarea,select')?.focus(),30)}
 let sheetCleanup=null;
-function closeSheet(){if(sheetCleanup){const f=sheetCleanup;sheetCleanup=null;try{f()}catch(e){}}$('#sheet').classList.remove('open');$('#panel').innerHTML=''}
+function closeSheet(){if(sheetCleanup){const f=sheetCleanup;sheetCleanup=null;try{f()}catch(e){}}$('#sheet').classList.remove('open');document.body.classList.remove('sheet-open');$('#panel').innerHTML=''}
 const opt=(arr,v)=>arr.map(a=>`<option ${a===v?'selected':''}>${esc(a)}</option>`).join('');
 
 function caseSheet(c){
@@ -569,7 +609,7 @@ function caseSheet(c){
     const o=n?{id:uid(),entries:[],deadlines:[]}:JSON.parse(JSON.stringify(c));
     Object.assign(o,{title:$('#cTitle').value.trim(),cat:$('#cCat').value,status:$('#cStatus').value,art:$('#cArt').value.trim(),stew:$('#cStew').value.trim(),opened:$('#cOpen').value,summary:$('#cSum').value.trim()});
     if(o.stew&&!P.stewName){P.stewName=o.stew;savePrefs()}
-    current=o.id;showDl=false;closeSheet();save(o);toast(n?'Case started ✓':'Saved ✓');
+    closeSheet();save(o);openCase(o.id);toast(n?'Case started ✓':'Saved ✓');
     if(n&&pendingLog){pendingLog=false;entrySheet(o)}
   };
 }
@@ -578,8 +618,8 @@ function entrySheet(c,e){
   const n=!e;e=e||{date:today(),time:nowT(),type:'Conversation'};
   const same=n?sortE((cases.find(x=>x.id===c.id)||c).entries||[]).filter(x=>x.date===e.date&&(x.eqDay||[]).length).pop():null;
   let rows=normEq(e.eqDay||(same?same.eqDay:[])||[]);
-  openSheet(`<h3 id="sheetTitle">${n?'Log what happened':'Edit entry'}</h3>
-  <p style="margin:-8px 0 14px;color:var(--mut);font-size:14px">Case: ${esc(c.title||'Untitled')}</p>
+  openSheet(`<h3 id="sheetTitle">${n?'New entry':'Edit entry'}</h3>
+  <p class="sfor"><span>for:</span> ${esc(c.title||'Untitled case')}</p>
   <form class="fl" id="eForm">
   <div class="two"><label>Date<input type="date" id="eDate" value="${esc(e.date)}" required></label><label>Time<input type="time" id="eTime" value="${esc(e.time||'')}"></label></div>
   <label>What kind<select id="eType">${opt(TYPES,e.type)}</select></label>
@@ -693,11 +733,11 @@ document.addEventListener('click',async ev=>{
   if(t.dataset.view&&!t.closest('#mGrid')){const ent=c&&(c.entries||[]).find(x=>(x.media||[]).some(m=>m.id===t.dataset.view));const m=ent&&ent.media.find(m=>m.id===t.dataset.view);if(m)openViewer(m);return}
   if(t.dataset.act==='backup'){const d=new Date();const ok=await fileOut(`casefile-backup-${ymd(d)}.json`,JSON.stringify({app:'casefile',v:1,saved:Date.now(),cases,prefs:P},null,1),'application/json');if(ok){try{localStorage.setItem(BKEY,String(Date.now()))}catch(e){}bkInfo();toast('Backup saved ✓')}return}
   if(t.dataset.act==='restore'){$('#restoreFile').click();return}
-  if(t.id==='quickLog'){if(c)entrySheet(c);else if(cases.length===1){current=cases[0].id;render();entrySheet(cases[0])}else if(cases.length){status('Pick a case first, then log.');setTimeout(()=>status(''),3000)}else{pendingLog=true;caseSheet()}return}
-  if(t.dataset.open){current=t.dataset.open;query='';showDl=false;render();window.scrollTo({top:0});return}
+  if(t.id==='quickLog'){if(c)entrySheet(c);else if(cases.length===1){openCase(cases[0].id);entrySheet(cases[0])}else if(cases.length){status('Pick a case first, then log.');setTimeout(()=>status(''),3000)}else{pendingLog=true;caseSheet()}return}
+  if(t.dataset.open){openCase(t.dataset.open);return}
   const a=t.dataset.act;
   if(a==='close'){pendingLog=false;closeSheet();return}
-  if(a==='back'){current=null;render();return}
+  if(a==='back'||a==='home'){if($('#viewer').classList.contains('open'))closeViewer();goList();return}
   if(!c)return;
   if(a==='log')entrySheet(c);
   else if(a==='showdl'){showDl=true;renderCase();$('#dLabel')&&$('#dLabel').focus()}
@@ -783,12 +823,15 @@ $('#viewer').addEventListener('click',ev=>{if(ev.target.id==='viewer')closeViewe
   };
   th.onclick=()=>{const m=!tb.classList.contains('min');if(m)stop();setMin(m)};
   let saved=null;try{saved=localStorage.getItem('casefile.tutMin')}catch(e){}
-  if(saved==='1')setMin(true);
+  let seen=null;try{seen=localStorage.getItem('casefile.tutSeen');localStorage.setItem('casefile.tutSeen','1')}catch(e){}
+  if(saved==='1'||(saved===null&&seen))setMin(true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
 }
 
 render();
 init();
+try{history.replaceState({v:'list'},'')}catch(e){}
+{let last=null;try{last=localStorage.getItem(LKEY)}catch(e){}if(last&&cases.some(c=>c.id===last))openCase(last)}
 }
 </script>
 </body>
