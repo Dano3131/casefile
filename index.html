@@ -760,13 +760,12 @@ function entrySheet(c,e){
     $('#micGo').onclick=()=>{try{localStorage.setItem('casefile.micAsked','1')}catch(e){}mh.hidden=true;startRec()};$('#micNo').onclick=()=>{mh.hidden=true}};
   const micBlocked=()=>{mh.hidden=false;mh.innerHTML=`<b>The microphone is turned off for Case File</b><p class="tip" style="font-size:15px">Phones don’t let a web app open Settings for you, so here are the steps:</p>`+
     (isAndroid?`<ol><li>Press and hold the <b>Case File</b> icon on your home screen.</li><li>Tap <b>App info</b> (or the ⓘ), then <b>Permissions</b>.</li><li>Tap <b>Microphone</b> and choose <b>Allow</b>.</li><li>Come back here and tap <b>Try again</b>.</li></ol><p class="tip">Or in Chrome: ⋮ menu → Settings → Site settings → Microphone.</p>`
-      :`<ol><li>Open the <b>Settings</b> app.</li><li>Tap <b>Apps</b>, then <b>Safari</b>. (On older iPhones, just tap <b>Safari</b>.)</li><li>Tap <b>Microphone</b> and choose <b>Ask</b> or <b>Allow</b>.</li><li>Swipe Case File fully closed, reopen it, and tap <b>Try again</b>.</li></ol>`)+
+      :`<ol><li>Open the <b>Settings</b> app.</li><li>Tap <b>Apps</b>, then <b>Safari</b>. (On older iPhones, just tap <b>Safari</b>.)</li><li>Scroll down to <b>Settings for Websites</b>, tap <b>Microphone</b>, and choose <b>Ask</b> or <b>Allow</b>.</li><li>Swipe Case File fully closed, reopen it, and tap <b>Try again</b>.</li></ol>`)+
     `<p class="tip">No luck? Record in the <b>Voice Memos</b> app and attach the file with 📷 Add photos, video or files.</p><div class="btns"><button type="button" class="pri" id="micRetry">Try again</button><button type="button" id="micClose">Close</button></div>`;
     $('#micRetry').onclick=()=>{mh.hidden=true;startRec()};$('#micClose').onclick=()=>{mh.hidden=true}};
   rb.onclick=async()=>{
     if(recr&&recr.state==='recording'){stopRec();return}
     let st=null;try{st=(await navigator.permissions.query({name:'microphone'})).state}catch(e){}
-    if(st==='denied'){micBlocked();return}
     let asked=null;try{asked=localStorage.getItem('casefile.micAsked')}catch(e){}
     if(!asked&&st!=='granted'){micIntro();return}
     startRec();
