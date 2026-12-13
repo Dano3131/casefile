@@ -42,7 +42,9 @@ button{min-height:50px;font-size:17px}
 input[type=text],input[type=tel],input[type=date],input[type=time],input[type=search],select,textarea{font-size:18px;min-height:52px}
 input[type=tel]{width:100%;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 11px}
 .fl label{font-size:17px}.fl label small{font-size:15px}
-.top .pri{font-size:19px;min-height:56px}
+.qlog{max-width:1240px;margin:0 auto;padding:16px max(5vw,16px) 0}.qlog button{width:100%;max-width:520px;min-height:64px;font-size:21px;border-radius:14px;box-shadow:0 3px 0 var(--ink)}
+body.in-case .qlog{display:none}
+.pick{display:grid;gap:8px}.pick button{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:12px;background:var(--card)}.pick b{display:block;font-size:19px}.pick small{color:var(--mut);font-size:14px}.pick .newp{background:var(--bg);border:2px dashed var(--ink);font-weight:700;font-size:18px}
 .panel h3{font-size:30px}
 .tsteps span{font-size:16px}
 /* new pieces */
@@ -94,7 +96,6 @@ details.more>summary small{font-weight:400;color:var(--mut)}
       <h1><button type="button" data-act="home" aria-label="Case File, go to your cases">Case File</button></h1>
       <p>Log what happened the day it happened. Hand your steward a clean, dated timeline.</p>
     </div>
-    <button class="pri" id="quickLog" type="button">+ Log what happened</button>
   </div>
   <div class="note" id="privacy">Saved only on this phone. Nobody else can see it, not even us.</div>
 </header>
@@ -123,13 +124,14 @@ details.more>summary small{font-weight:400;color:var(--mut)}
       <div class="tbtns"><button type="button" class="play" id="tPlay" aria-pressed="false">▶ Listen</button><button type="button" id="tHide">Hide</button></div></div>
     <p class="tintro" data-say="0">Case File is a private notebook for problems at work, like a short paycheck, a write-up or a denied holiday. Everything stays on your phone. Nobody else can see it.</p>
     <ol class="tsteps">
-      <li data-say="1"><b class="n">1</b><div><strong>Start a case</strong><span>Tap New case and name the problem.</span></div></li>
+      <li data-say="1"><b class="n">1</b><div><strong>Start a problem</strong><span>Tap + New problem and give it a short name.</span></div></li>
       <li data-say="2"><b class="n">2</b><div><strong>Log what happened, the same day</strong><span>What was said in exact words and who was there. Add photos or video as proof. Machines are optional.</span></div></li>
       <li data-say="3"><b class="n">3</b><div><strong>Add deadlines</strong><span>Like when a grievance has to be filed. The app counts down the days.</span></div></li>
       <li data-say="4"><b class="n">4</b><div><strong>Hand it to your steward</strong><span>Save your steward’s number once in Settings, then tap Text to steward for a clean, dated timeline. Tap Save backup now and then.</span></div></li>
     </ol>
   </div>
 </section>
+<div class="qlog"><button class="pri" id="quickLog" type="button">+ Log what happened</button></div>
 
 <style>
 .wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-top:24px}
@@ -152,7 +154,7 @@ details.more>summary small{font-weight:400;color:var(--mut)}
 </style>
 <div class="wrap band" style="padding-top:24px">
 <aside class="side">
-  <div class="sidehd"><h2>Your cases</h2><div class="btns"><button type="button" id="prefsBtn" aria-label="My settings" title="Settings" style="min-width:50px;padding:0 12px;font-size:20px">⚙</button><button type="button" id="newCase" class="dk">New case</button></div></div>
+  <div class="sidehd"><h2>Your cases</h2><div class="btns"><button type="button" id="prefsBtn" aria-label="My settings" title="Settings" style="min-width:50px;padding:0 12px;font-size:20px">⚙</button><button type="button" id="newCase" class="dk">+ New problem</button></div></div>
   <div class="cases" id="cases"><p style="color:var(--mut)">Loading your cases…</p></div>
   <details style="margin-top:22px" id="tips">
     <summary style="font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center">What makes an entry hold up</summary>
@@ -597,18 +599,18 @@ const opt=(arr,v)=>arr.map(a=>`<option ${a===v?'selected':''}>${esc(a)}</option>
 
 function caseSheet(c){
   const n=!c;c=c||{opened:today(),cat:'',status:STATS[0],stew:P.stewName};
-  openSheet(`<h3 id="sheetTitle">${n?'New case':'Case details'}</h3><form class="fl" id="cForm">
+  openSheet(`<h3 id="sheetTitle">${n?'New problem':'Case details'}</h3><form class="fl" id="cForm">
   <label>What’s the problem?<input type="text" id="cTitle" required value="${esc(c.title||'')}" placeholder="e.g. Shorted holiday pay, Thanksgiving week"></label>
   <div class="two"><label>Type<select id="cCat" required><option value="" disabled ${c.cat?'':'selected'}>Pick a type</option>${opt(c.cat&&!CATS.includes(c.cat)?[...CATS,c.cat]:CATS,c.cat)}</select></label><label>Status<select id="cStatus">${opt(STATS,c.status)}</select></label></div>
   <div class="two"><label>Contract article <small>if you know it</small><input type="text" id="cArt" value="${esc(c.art||'')}" placeholder="e.g. Art. 12, Sec. 3"></label><label>Steward<input type="text" id="cStew" value="${esc(c.stew||'')}"></label></div>
   <label>Started<input type="date" id="cOpen" value="${esc(c.opened||today())}"></label>
   <label>Short summary <small>what you want fixed</small><textarea id="cSum" style="min-height:80px">${esc(c.summary||'')}</textarea></label>
-  <div class="foot"><button type="button" data-act="close">Cancel</button><button class="pri" type="submit">${n?'Start case':'Save'}</button></div></form>`);
+  <div class="foot"><button type="button" data-act="close">Cancel</button><button class="pri" type="submit">${n?'Start':'Save'}</button></div></form>`);
   $('#cForm').onsubmit=ev=>{ev.preventDefault();
     const o=n?{id:uid(),entries:[],deadlines:[]}:JSON.parse(JSON.stringify(c));
     Object.assign(o,{title:$('#cTitle').value.trim(),cat:$('#cCat').value,status:$('#cStatus').value,art:$('#cArt').value.trim(),stew:$('#cStew').value.trim(),opened:$('#cOpen').value,summary:$('#cSum').value.trim()});
     if(o.stew&&!P.stewName){P.stewName=o.stew;savePrefs()}
-    closeSheet();save(o);openCase(o.id);toast(n?'Case started ✓':'Saved ✓');
+    closeSheet();save(o);openCase(o.id);toast(n?'Started ✓':'Saved ✓');
     if(n&&pendingLog){pendingLog=false;entrySheet(o)}
   };
 }
@@ -732,7 +734,11 @@ document.addEventListener('click',async ev=>{
   if(t.dataset.view&&!t.closest('#mGrid')){const ent=c&&(c.entries||[]).find(x=>(x.media||[]).some(m=>m.id===t.dataset.view));const m=ent&&ent.media.find(m=>m.id===t.dataset.view);if(m)openViewer(m);return}
   if(t.dataset.act==='backup'){const d=new Date();const ok=await fileOut(`casefile-backup-${ymd(d)}.json`,JSON.stringify({app:'casefile',v:1,saved:Date.now(),cases,prefs:P},null,1),'application/json');if(ok){try{localStorage.setItem(BKEY,String(Date.now()))}catch(e){}bkInfo();toast('Backup saved ✓')}return}
   if(t.dataset.act==='restore'){$('#restoreFile').click();return}
-  if(t.id==='quickLog'){if(c)entrySheet(c);else if(cases.length===1){openCase(cases[0].id);entrySheet(cases[0])}else if(cases.length){status('Pick a case first, then log.');setTimeout(()=>status(''),3000)}else{pendingLog=true;caseSheet()}return}
+  if(t.id==='quickLog'){if(c){entrySheet(c);return}if(!cases.length){pendingLog=true;caseSheet();return}
+    const list=[...cases].sort((x,y)=>(y.updated||0)-(x.updated||0));
+    openSheet(`<h3 id="sheetTitle">Which problem is this about?</h3><div class="pick">${list.map(x=>{const n=(x.entries||[]).length;return `<button type="button" data-pick="${esc(x.id)}"><b>${esc(x.title||'Untitled case')}</b><small>${n} entr${n===1?'y':'ies'}${x.status?' · '+esc(x.status):''}</small></button>`}).join('')}<button type="button" class="newp" data-act="picknew">+ It’s a new problem</button></div>`);return}
+  if(t.dataset.pick){const id=t.dataset.pick;closeSheet();openCase(id);const pc=cases.find(x=>x.id===id);if(pc)entrySheet(pc);return}
+  if(t.dataset.act==='picknew'){closeSheet();pendingLog=true;caseSheet();return}
   if(t.dataset.open){openCase(t.dataset.open);return}
   const a=t.dataset.act;
   if(a==='close'){pendingLog=false;closeSheet();return}
@@ -789,7 +795,7 @@ $('#viewer').addEventListener('click',ev=>{if(ev.target.id==='viewer')closeViewe
 {
   const SAY=[
     "Welcome to Case File. It's a private notebook for problems at work, like a short paycheck, a write-up, or a denied holiday. Everything you put in stays on your phone. Nobody else can see it.",
-    "Step one. Tap New case, and give the problem a short name.",
+    "Step one. Tap New problem, and give it a short name. Each problem keeps all its notes together.",
     "Step two. Every time something happens, tap Log what happened. Do it the same day. Write what was said, using exact words in quotes, and who was there. Tap Add photos or video to snap a picture or video of anything that backs it up. If a machine is part of it, open Machines and tap the ones you ran that day. After the first time, your usual machines show up as one-tap yellow buttons. Witnesses and proof are under More details.",
     "Step three. Add any deadlines, like when a grievance has to be filed. The app counts down the days and turns red when you're late.",
     "Step four. Put your steward's name and cell number in Settings one time. Then open a case and tap Text to steward, and a clean, dated timeline goes right into a text. And every week or two, tap Save backup and email the file to yourself, so you never lose your notes."
