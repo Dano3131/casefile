@@ -67,7 +67,7 @@ details.more>summary small{font-weight:400;color:var(--mut)}
 .mt img{width:100%;height:100%;object-fit:cover;display:block}
 .mt .play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:28px;text-shadow:0 1px 6px #000;pointer-events:none}
 .mt .doc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;background:var(--card);color:var(--ink);text-align:center}.mt .doc b{font-size:15px;background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 6px}.mt .doc span{font-size:11px;line-height:1.2;overflow:hidden;max-height:3.6em;overflow-wrap:anywhere}
-.mailbox[hidden]{display:none}
+.mailbox[hidden],#mailBtn[hidden]{display:none}
 .mailbox{border:2px solid var(--y);border-radius:12px;padding:12px;display:grid;gap:10px;background:light-dark(#fffbe8,#24210f)}.mailbox .tip{font-size:14px;color:var(--mut);margin:0}
 .mailq{margin:8px 0 0;border-left:4px solid var(--line);padding:6px 10px;font-size:15px;background:var(--bg);border-radius:0 8px 8px 0}.mailq div{overflow-wrap:anywhere}.mailq p{margin:6px 0 0;white-space:pre-wrap}
 #vBody pre{max-width:min(720px,92vw);max-height:70dvh;overflow:auto;white-space:pre-wrap;background:#fff;color:#111;padding:14px;border-radius:8px;font-size:14px}
@@ -643,6 +643,7 @@ function entrySheet(c,e){
   <form class="fl" id="eForm">
   <div class="two"><label>Date<input type="date" id="eDate" value="${esc(e.date)}" required></label><label>Time<input type="time" id="eTime" value="${esc(e.time||'')}"></label></div>
   <label>What kind<select id="eType">${opt(TYPES,e.type)}</select></label>
+  <button type="button" class="mbtn" id="mailBtn" ${isMailT(e.type)?'hidden':''} style="justify-content:center">✉️ Save an email or letter</button>
   <div class="mailbox" id="mailBox" ${isMailT(e.type)?'':'hidden'}>
     <b>Email or letter details</b>
     <p class="tip">To save an email: in Mail, press and hold the message, tap Select All, then Copy, and paste it below. Or take a screenshot and add it with 📷.</p>
@@ -692,7 +693,9 @@ function entrySheet(c,e){
     box.innerHTML=P.names.filter(nm=>!cur.includes(nm.toLowerCase())).slice(0,8).map(nm=>`<button type="button" class="nc" data-name="${esc(nm)}">+ ${esc(nm)}</button>`).join('')};
   ['eWho','eWit'].forEach(id=>{drawNames(id);$('#'+id).addEventListener('input',()=>drawNames(id));
     document.querySelector(`.nchips[data-for="${id}"]`).onclick=ev=>{const b=ev.target.closest('[data-name]');if(!b)return;const inp=$('#'+id),v=inp.value.trim().replace(/,\s*$/,'');inp.value=v?v+', '+b.dataset.name:b.dataset.name;drawNames(id)}});
-  $('#eType').addEventListener('change',()=>{$('#mailBox').hidden=!isMailT($('#eType').value)});
+  const syncMail=()=>{const on=isMailT($('#eType').value);$('#mailBox').hidden=!on;$('#mailBtn').hidden=on};
+  $('#eType').addEventListener('change',syncMail);
+  $('#mailBtn').onclick=()=>{$('#eType').value='Email / letter / text';syncMail();$('#mailBox').scrollIntoView({block:'start',behavior:'smooth'});setTimeout(()=>$('#mFrom').focus(),300)};
   let media=JSON.parse(JSON.stringify(e.media||[]));const fresh=[],removed=[];let busy=0;
   const drawM=()=>{const g=$('#mGrid');if(!g)return;g.innerHTML=media.map(m=>thumbHTML(m,true)).join('');fillThumbs(g)};
   drawM();
