@@ -121,7 +121,6 @@ details.more>summary small{font-weight:400;color:var(--mut)}
   <div class="tbox" id="tbox">
     <div class="thd"><h2 id="tutH">How Case File works</h2>
       <div class="tbtns"><button type="button" class="play" id="tPlay" aria-pressed="false">▶ Listen</button><button type="button" id="tHide">Hide</button></div></div>
-    <div class="tvoice" id="tVoiceRow"><label>Speed<select id="tRate"><option value="0.85">Slower</option><option value="1" selected>Normal</option><option value="1.15">Faster</option></select></label></div>
     <p class="tintro" data-say="0">Case File is a private notebook for problems at work, like a short paycheck, a write-up or a denied holiday. Everything stays on your phone. Nobody else can see it.</p>
     <ol class="tsteps">
       <li data-say="1"><b class="n">1</b><div><strong>Start a case</strong><span>Tap New case and name the problem.</span></div></li>
@@ -795,11 +794,8 @@ $('#viewer').addEventListener('click',ev=>{if(ev.target.id==='viewer')closeViewe
     "Step three. Add any deadlines, like when a grievance has to be filed. The app counts down the days and turns red when you're late.",
     "Step four. Put your steward's name and cell number in Settings one time. Then open a case and tap Text to steward, and a clean, dated timeline goes right into a text. And every week or two, tap Save backup and email the file to yourself, so you never lose your notes."
   ];
-  const tb=$('#tbox'),tp=$('#tPlay'),th=$('#tHide'),syn=window.speechSynthesis,vr=$('#tRate');
-  const VK='casefile.voice';let vpref={};try{vpref=JSON.parse(localStorage.getItem(VK)||'{}')||{}}catch(e){}
-  if(vpref.rate)vr.value=String(vpref.rate);
+  const tb=$('#tbox'),tp=$('#tPlay'),th=$('#tHide'),syn=window.speechSynthesis;
   const enVoices=()=>{try{return (syn.getVoices()||[]).filter(v=>/^en/i.test(v.lang))}catch(e){return[]}};
-  vr.addEventListener('change',()=>{vpref={rate:+vr.value};try{localStorage.setItem(VK,JSON.stringify(vpref))}catch(e){}if(playing){stop();tp.click()}});
   let playing=false,idx=0;
   const mark=i=>document.querySelectorAll('.tsteps li').forEach(li=>li.classList.toggle('on',+li.dataset.say===i));
   const setMin=m=>{tb.classList.toggle('min',m);th.textContent=m?'Show':'Hide';try{localStorage.setItem('casefile.tutMin',m?'1':'0')}catch(e){}};
@@ -807,13 +803,13 @@ $('#viewer').addEventListener('click',ev=>{if(ev.target.id==='viewer')closeViewe
   const speak=i=>{
     if(!playing||i>=SAY.length){stop();return}
     idx=i;mark(i);
-    const u=new SpeechSynthesisUtterance(SAY[i]);u.lang='en-US';u.rate=+vr.value||1;
+    const u=new SpeechSynthesisUtterance(SAY[i]);u.lang='en-US';u.rate=1;
     const list=enVoices(),v=list.find(x=>/en-US/i.test(x.lang)&&/Samantha|Aaron|Nicky|Google US/i.test(x.name))||list.find(x=>/en-US/i.test(x.lang))||list[0];
     if(v){u.voice=v;u.lang=v.lang}
     u.onend=()=>speak(i+1);u.onerror=()=>stop();
     syn.speak(u);
   };
-  if(!syn||!window.SpeechSynthesisUtterance){tp.hidden=true;$('#tVoiceRow').hidden=true}
+  if(!syn||!window.SpeechSynthesisUtterance){tp.hidden=true}
   tp.onclick=()=>{
     if(playing){stop();return}
     if(tb.classList.contains('min'))setMin(false);
